@@ -40,15 +40,16 @@ test('keeps the bar line when a note crosses the measure', async ({ taiko }) => 
   await taiko.expectScore('c c c c c | c A')
 })
 
-test('starts a new staff after four measures', async ({ taiko }) => {
+test('starts a new staff after four measures, or two on phones', async ({ taiko, isMobile }) => {
+  const perLine = isMobile ? 2 : 4
   const staffs = taiko.score.locator('.abcjs-top-line')
 
-  await taiko.kuden.fill('don kon don kon '.repeat(4))
-  await taiko.expectScore(Array(4).fill('c A c A |').join(' '))
+  await taiko.kuden.fill('don kon don kon '.repeat(perLine))
+  await taiko.expectScore(Array(perLine).fill('c A c A |').join(' '))
   await expect(staffs).toHaveCount(1)
 
-  await taiko.kuden.fill('don kon don kon '.repeat(5))
-  await taiko.expectScore(Array(5).fill('c A c A |').join(' '))
+  await taiko.kuden.fill('don kon don kon '.repeat(perLine + 1))
+  await taiko.expectScore(Array(perLine + 1).fill('c A c A |').join(' '))
   await expect(staffs).toHaveCount(2)
 })
 
@@ -84,4 +85,24 @@ test('shows the title above the notes', async ({ taiko }) => {
 
   await taiko.title.clear()
   await expect(drawnTitle).toHaveCount(0)
+})
+
+test('numbers the first measure of each line but the first', async ({ taiko, isMobile }) => {
+  await taiko.kuden.fill('don kon don kon '.repeat(9))
+  await taiko.expectScore(Array(9).fill('c A c A |').join(' '))
+  const numbers = taiko.score.locator('[data-name="bar-number"], [data-name="barNumber"], .abcjs-bar-number')
+  await expect(numbers).toHaveText(isMobile ? ['3', '5', '7', '9'] : ['5', '9'])
+})
+
+test('draws notes large enough to read, and follows the phone when it turns', async ({ taiko, page, isMobile }) => {
+  await taiko.kuden.fill('d k d k d k d k d k d k d k d k '.repeat(4))
+  await expect(taiko.score.locator('g[data-name="bar"]')).toHaveCount(4)
+  const head = taiko.score.locator('.abcjs-notehead').first()
+  const staffs = taiko.score.locator('.abcjs-top-line')
+  expect((await head.boundingBox())!.height).toBeGreaterThan(isMobile ? 6 : 7)
+
+  if (!isMobile) return
+  await expect(staffs).toHaveCount(2)
+  await page.setViewportSize({ width: 740, height: 340 })
+  await expect(staffs).toHaveCount(1)
 })

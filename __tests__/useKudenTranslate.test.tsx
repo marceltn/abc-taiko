@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import useKudenTranslate from '@/components/hooks/useKudenTranslate'
 
-const HEADER = 'X:1\nM: 4/4\nL: 1/4\nK: stafflines=1\n'
+const HEADER = 'X:1\nM: 4/4\nL: 1/4\n%%measurenb 0\nK: stafflines=1\n'
 
 const translate = (kuden: string) => {
   let abc = ''

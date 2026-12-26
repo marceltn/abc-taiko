@@ -19,6 +19,9 @@ test('shows the page with its styles', async ({ taiko, page }) => {
 test('stacks the title, the kuden and the score without overlap', async ({ taiko, page }) => {
   await taiko.kuden.fill('don kon don kon '.repeat(12))
   await taiko.expectScore(Array(12).fill('c A c A |').join(' '))
+  // While writing, the page scrolls to the last note and the kuden stays on top.
+  await taiko.kuden.blur()
+  await page.evaluate(() => window.scrollTo(0, 0))
 
   const blocks = [
     page.getByRole('banner'),
