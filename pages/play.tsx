@@ -135,7 +135,7 @@ const Play: NextPage = () => {
             {result.kuden}
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 1 }}>
-            <UseTakeButton kuden={result.kuden} />
+            <UseTakeButton kuden={result.kuden} bpm={take.bpm} />
             <Button variant="outlined" onClick={record}>
               Play again
             </Button>

@@ -87,11 +87,12 @@ test('makes no take without hits', async ({ page }) => {
 })
 
 test('puts the take in an empty editor', async ({ page, taiko }) => {
-  await taiko.page.goto('/play')
+  await page.getByRole('link', { name: 'Play', exact: true }).click()
   await setTempo(page, 60)
   await recordTake(page, ['don', 'can'], (stroke) => page.keyboard.press(keys[stroke]))
   await page.getByRole('button', { name: 'Use in the editor' }).click()
   await expect(taiko.kuden).toHaveValue('don can m m')
+  await expect(page.getByLabel('Tempo')).toHaveValue('60')
   await taiko.expectScore('c xc z z |')
 })
 

@@ -7,17 +7,18 @@ import addToKuden from './addToKuden'
 
 // Hands the take to the editor. A kuden already written there is never
 // replaced: the take goes after it or becomes a song of its own.
-export default function UseTakeButton({ kuden }: { kuden: string }) {
+export default function UseTakeButton({ kuden, bpm }: { kuden: string; bpm: number }) {
   const router = useRouter()
   const [asking, setAsking] = useState(false)
-  const { kuden: written } = currentSong(useLibrary())
+  const { kuden: written, tempo } = currentSong(useLibrary())
 
   const addToOpenSong = () => {
-    updateCurrentSong({ kuden: addToKuden(written, kuden) })
+    // The tempo of a take is only right for a song that has none.
+    updateCurrentSong({ kuden: addToKuden(written, kuden), ...(!written.trim() && !tempo && { tempo: bpm }) })
     router.push('/')
   }
   const makeNewSong = () => {
-    addSong({ title: '', kuden })
+    addSong({ title: '', kuden, tempo: bpm })
     router.push('/')
   }
 
