@@ -26,6 +26,58 @@ const drawnBeatsPerMeasure = (kuden: string) => {
 }
 
 describe('kudenToAbc', () => {
+  describe('the spelling sets the length', () => {
+    const lengths: [string, string, number][] = [
+      ['nnn', '4', 4],
+      ['nn', '2', 2],
+      ['n', '', 1],
+      ['', '/', 0.5],
+    ]
+    const shortLengths: [string, string, number][] = [
+      ['', '//', 0.25],
+      ['/2', '1/8', 0.125],
+      ['/4', '1/16', 0.0625],
+    ]
+    const rows = [
+      ['do', 'c'],
+      ['ko', 'A'],
+      ['ca', '!style=x!c'],
+      ['ra', '!style=x!A'],
+    ].flatMap(([syllable, symbol]) => [
+      ...lengths.map(([end, abc, beats]) => [syllable + end, symbol + abc, beats] as const),
+      ...shortLengths.map(([end, abc, beats]) => [syllable[0] + end, symbol + abc, beats] as const),
+    ])
+
+    it.each(rows)('%s', (kuden, abc, beats) => {
+      const closed = beats === 4 ? '|' : ''
+      expect(translate(kuden)).toBe(abc + closed)
+      expect(translate(kuden.toUpperCase())).toBe(abc + closed)
+      expect(drawnBeatsPerMeasure(kuden)[0]).toBe(beats)
+    })
+
+    it.each([
+      ['doko', 'do ko'],
+      ['dkdk', 'd k d k'],
+      ['donndon', 'donn don'],
+      ['donnnkonnn', 'donnn konnn'],
+      ['dondoko', 'don do ko'],
+      ['cacannrara', 'ca cann ra ra'],
+      ['d/2k/2d/4k/4d', 'd/2 k/2 d/4 k/4 d'],
+      ['d/2x2', 'd/2 x2'],
+      ['dx/kx//d', 'd x/ k x// d'],
+    ])('reads %s as %s', (joined, apart) => {
+      const separate = apart.split(' ').map((token) => translate(token).replace('|', ''))
+      expect(translate(joined).replace(/\|/g, '')).toBe(separate.join(''))
+      expect(translate(apart)).toBe(translate(joined))
+    })
+
+    it('splits and ties long notes at the bar line', () => {
+      expect(translate('don donnn')).toBe('cc3-|c')
+      expect(translate('don don don konn')).toBe('cccA-|A')
+      expect(translate('do cannn')).toBe('c/!style=x!c3-!style=x!c/-|!style=x!c/')
+    })
+  })
+
   describe('phrases that stay inside the measure', () => {
     it.each([
       ['don don don don', 'cccc|'],
@@ -71,14 +123,20 @@ describe('kudenToAbc', () => {
   })
 
   describe('dotted notes', () => {
-    it('halves the note after the dot', () => {
-      expect(translate('don.don don don')).toBe('c3/2c/cc|')
+    it('keeps the spelled length of the note after the dot', () => {
+      expect(translate('don.do don don')).toBe('c3/2c/cc|')
+      expect(translate('do.k don don don')).toBe('c3/4A//ccc|')
+      expect(translate('donn. don')).toBe('c3c|')
     })
 
     it('splits a dotted note at the bar line', () => {
-      expect(translate('don don don don don don do don.don')).toBe(
+      expect(translate('don don don don don don do don.do')).toBe(
         'cccc|ccc/c3/2|c/'
       )
+    })
+
+    it('ignores an ellipsis and a numbered line', () => {
+      expect(translate('don... kon\n2. don')).toBe('cAc')
     })
 
     it('ignores a dot with no note before it', () => {
@@ -91,6 +149,7 @@ describe('kudenToAbc', () => {
     'd don don don don don don don don',
     'do.ko don.kon do don. ca. ra x3 don d. k don su x4 don',
     'don.do don don don don',
+    'don donnn k konn. d/2 k/2 d/4 k/4 can. rannn do',
   ])('fills every closed measure with four beats: %s', (kuden) => {
     const measures = drawnBeatsPerMeasure(kuden)
     const closed = measures.slice(0, -1)
