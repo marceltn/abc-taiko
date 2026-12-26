@@ -183,6 +183,11 @@ describe('kudenToAbc', () => {
       expect(kudenToAbc('don', '   ')).toBe(HEADER + 'c')
     })
 
+    it('cannot add lines to the score', () => {
+      expect(drawnTitle('One\nK: C\r\nabc')).toBe('One K: C abc')
+      expect(kudenToAbc('don', 'One\nK: C')).toBe('X:1\nT: One K: C\n' + HEADER.slice(4) + 'c')
+    })
+
     it('is not cut at a percent sign', () => {
       expect(drawnTitle('100% Taiko')).toBe('100％ Taiko')
     })

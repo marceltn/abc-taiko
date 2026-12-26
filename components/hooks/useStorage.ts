@@ -1,8 +1,10 @@
 import { Dispatch, SetStateAction, useEffect, useState } from "react"
 
+export const storageKey = (attribute: string) => `@abc-taiko/${attribute}`
+
 const useStorage = (attribute: string): [string, Dispatch<SetStateAction<string>>] => {
   const [storageValue, setStorageValue] = useState<string>('')
-  const key = `@abc-taiko/${attribute}`
+  const key = storageKey(attribute)
 
   useEffect(() => {
     setStorageValue(window.localStorage.getItem(key) || '')
