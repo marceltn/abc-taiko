@@ -1,7 +1,8 @@
 import * as React from 'react';
 import Document, { Html, Head, Main, NextScript } from 'next/document';
 import createEmotionServer from '@emotion/server/create-instance';
-import theme from '@/src/theme';
+import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
+import { BROWSER_BAR, COLOR_MODE_KEY } from '@/src/theme';
 import createEmotionCache from '@/src/createEmotionCache';
 
 export default class MyDocument extends Document {
@@ -9,8 +10,9 @@ export default class MyDocument extends Document {
     return (
       <Html lang="en">
         <Head>
-          {/* PWA primary color */}
-          <meta name="theme-color" content={theme.palette.primary.main} />
+          {/* PWA primary color. BrowserBar changes both when a mode is chosen. */}
+          <meta name="theme-color" media="(prefers-color-scheme: light)" content={BROWSER_BAR.light} />
+          <meta name="theme-color" media="(prefers-color-scheme: dark)" content={BROWSER_BAR.dark} />
           <link rel="shortcut icon" href="/taiko.png" />
           <link
             rel="stylesheet"
@@ -20,6 +22,8 @@ export default class MyDocument extends Document {
           {(this.props as any).emotionStyleTags}
         </Head>
         <body>
+          {/* Before the page is drawn, so that it never flashes in the wrong mode. */}
+          <InitColorSchemeScript attribute="data" defaultMode="system" modeStorageKey={COLOR_MODE_KEY} />
           <Main />
           <NextScript />
         </body>

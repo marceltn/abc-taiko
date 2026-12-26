@@ -39,6 +39,8 @@ export default function NoteGuide() {
             pl: 2,
             pr: 1,
             bgcolor: 'background.paper',
+            // The lighter shade that MUI gives to raised surfaces in the dark.
+            backgroundImage: 'var(--Paper-overlay)',
           }}
         >
           <Typography id="note-guide-title" variant="h6" component="h2">
