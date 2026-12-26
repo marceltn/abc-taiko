@@ -56,8 +56,11 @@ for (const { letter, vowel, symbol } of hits) {
   dictionary[`${letter}/4`] = { symbol, beats: 0.0625 }
 }
 
+// Every spelling of a hit or rest, for the tests of the example and the guide.
+export const SPELLINGS = Object.keys(dictionary)
+
 // Longest spelling first, so that "donn" is not read as "don" or "do".
-const tokens = Object.keys(dictionary).sort((a, b) => b.length - a.length)
+const tokens = [...SPELLINGS].sort((a, b) => b.length - a.length)
 const tokenRegex = new RegExp(`(${tokens.join('|')})`)
 
 // A dot makes the note before it half as long again. The note after it keeps
