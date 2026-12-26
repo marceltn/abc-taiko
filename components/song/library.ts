@@ -1,3 +1,4 @@
+import { EXAMPLE_SONG } from './exampleSong'
 import { isSameSong, songFromData, songToData, type Song } from './song'
 
 // The songs kept in this browser. Each one has its own storage key, so that two
@@ -216,7 +217,13 @@ export const deleteSong = (id: string) => {
 export const restoreSong = (song: LibrarySong) => saveSong(song)
 
 export const songsWithoutBackup = ({ songs, lastBackup }: Library): LibrarySong[] =>
-  songs.filter((song) => song.updated > lastBackup && (song.title.trim() || song.kuden.trim()))
+  songs.filter(
+    (song) =>
+      song.updated > lastBackup &&
+      (song.title.trim() || song.kuden.trim()) &&
+      // The page always has the example.
+      !isSameSong(song, EXAMPLE_SONG)
+  )
 
 export const markBackup = (time: number) => {
   write(BACKUP_KEY, String(time))

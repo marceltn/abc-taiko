@@ -13,6 +13,7 @@ import { Help } from '@/components/Help';
 import TaikoNotationLink from '@/components/TaikoNotationLink';
 import MusicTitleInput from '@/components/inputs/MusicTitleInput';
 import AddSectionButton from '@/components/inputs/AddSectionButton';
+import ExampleButton from '@/components/inputs/ExampleButton';
 import TempoInput from '@/components/inputs/TempoInput';
 import selectText from '@/components/inputs/selectText';
 import ShareButton from '@/components/ShareButton';
@@ -73,6 +74,7 @@ const Home: NextPage = () => {
               setKuden={(kuden) => updateCurrentSong({ kuden })}
               inputRef={kudenInput}
             />
+            <ExampleButton />
             {/* Below the kuden, so that it never moves the text while typing. */}
             <BackupNotice library={library} />
             <AbcRender

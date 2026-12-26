@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { Help } from '@/components/Help'
-import kudenToAbc from '@/components/hooks/kudenToAbc'
+import kudenToAbc, { SPELLINGS } from '@/components/hooks/kudenToAbc'
 
 // Wikimedia only serves these thumbnail widths reliably; others fail to load.
 const STANDARD_WIDTHS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840]
@@ -33,5 +33,15 @@ describe('Help', () => {
       const rim = name === 'whole' || name === 'half' ? '!style=rhythm!' : '!style=x!'
       expect(drawn).toEqual(['c', 'A', `${rim}c`, `${rim}A`].map((note) => note + length))
     }
+  })
+
+  it.each([false, true])('explains every spelling and the sections (compact: %s)', (compact) => {
+    const { container } = render(<Help compact={compact} />)
+    const texts = [...container.querySelectorAll('*')].flatMap((element) =>
+      [...element.childNodes].filter(({ nodeType }) => nodeType === Node.TEXT_NODE)
+    )
+    const words = texts.flatMap(({ textContent }) => textContent!.toLowerCase().split(/[\s,]+|\.(?=\s|$)/))
+    expect(words).toEqual(expect.arrayContaining(SPELLINGS))
+    expect(container.textContent).toContain('[Part A]')
   })
 })

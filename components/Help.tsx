@@ -1,5 +1,6 @@
 import React from 'react'
 import HelpTable from './HelpTable'
+import HelpWriting from './HelpWriting'
 
 
 const notes = [
@@ -65,6 +66,8 @@ interface HelpProps {
 export const Help = ({ compact }: HelpProps) => {
   return (
     <>
+      {/* The large pictures of wide screens would push it far down the page. */}
+      {!compact && <HelpWriting />}
       <HelpTable
         title="Notes"
         dict={notes}
@@ -75,6 +78,7 @@ export const Help = ({ compact }: HelpProps) => {
         dict={pauses}
         compact={compact}
       />
+      {compact && <HelpWriting />}
     </>
   )
 }
