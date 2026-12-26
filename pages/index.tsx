@@ -11,6 +11,7 @@ import useStorage from '@/components/hooks/useStorage';
 import { Help } from '@/components/Help';
 import TaikoNotationLink from '@/components/TaikoNotationLink';
 import MusicTitleInput from '@/components/inputs/MusicTitleInput';
+import ShareButton from '@/components/ShareButton';
 
 const Home: NextPage = () => {
   const [kuden, setKuden] = useStorage('kuden')
@@ -29,11 +30,12 @@ const Home: NextPage = () => {
         }}
       >
         <Grid container spacing={2} sx={{ width: '100%' }}>
-          <Grid size={12}>
+          <Grid size={12} sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
             <MusicTitleInput
               musicTitle={musicTitle}
               setMusicTitle={setMusicTitle}
             />
+            <ShareButton song={{ title: musicTitle, kuden }} />
           </Grid>
           <Grid size={{ xs: 12, md: 10 }}>
             <KudenInput

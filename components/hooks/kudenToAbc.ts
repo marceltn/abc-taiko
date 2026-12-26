@@ -98,8 +98,9 @@ const formatLength = (beats: number): string => {
 }
 
 const buildHeader = (title: string): string => {
-  // '%' starts a comment in abc and would cut the title, so use the full-width sign
-  const safeTitle = title.trim().replace(/%/g, '％')
+  // '%' starts a comment in abc and would cut the title, so use the full-width sign.
+  // A line break would let the rest of the title be read as abc of its own.
+  const safeTitle = title.replace(/[\x00-\x1f\x7f\u2028\u2029]+/g, ' ').trim().replace(/%/g, '％')
   const titleField = safeTitle ? `T: ${safeTitle}\n` : ''
   return `X:1\n${titleField}M: 4/4\nL: 1/4\nK: stafflines=1\n`
 }
