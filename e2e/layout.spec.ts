@@ -39,9 +39,11 @@ test('stacks the title, the kuden and the score without overlap', async ({ taiko
   }
 })
 
-test('fits the whole score on the screen', async ({ taiko, page }) => {
-  await taiko.kuden.fill('don kon don kon '.repeat(8))
-  await taiko.expectScore(Array(8).fill('c A c A |').join(' '))
+test('fits the whole score on the screen', async ({ taiko, page, isMobile }) => {
+  // Two lines, so that only the width can put a note off the screen.
+  const measures = isMobile ? 4 : 8
+  await taiko.kuden.fill('don kon don kon '.repeat(measures))
+  await taiko.expectScore(Array(measures).fill('c A c A |').join(' '))
 
   // Also catches notes cut by a parent element. No scrolling to the note first:
   // that would move a cut score and hide the problem. 0.99 allows for rounding.
