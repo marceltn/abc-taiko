@@ -56,7 +56,7 @@ describe('useKudenTranslate', () => {
   })
 
   it('translates a dot into a dotted rhythm', () => {
-    expect(translate('do.ko')).toBe('c/>A/')
+    expect(translate('do.ko')).toBe('c3/4A//')
   })
 
   it('closes a measure after four beats', () => {
@@ -72,9 +72,7 @@ describe('useKudenTranslate', () => {
     expect(translate('x4 x4 x4 x4 don')).toBe('z4|z4|z4|z4|\nc')
   })
 
-  // Known bug: the bar line is dropped when a note crosses the end of a measure.
-  // This fails as soon as the bug is fixed; change it to a regular `it` then.
-  it.failing('keeps the bar line when a note crosses the measure', () => {
-    expect(translate('don don don do don kon')).toContain('|')
+  it('keeps the bar line when a note crosses the measure', () => {
+    expect(translate('don don don do don kon')).toBe('cccc/c/-|c/A')
   })
 })
