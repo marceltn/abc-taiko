@@ -85,7 +85,18 @@ describe('share link', () => {
 
 describe('song format', () => {
   it('opens a song with fields it does not know, and one with no title', () => {
-    expect(songFromJson('{"v":1,"kuden":"don","tempo":90}')).toEqual({ song: { title: '', kuden: 'don' } })
+    expect(songFromJson('{"v":1,"kuden":"don","flute":true}')).toEqual({ song: { title: '', kuden: 'don' } })
+  })
+
+  it('keeps the tempo in a link, and leaves a song without one as it was', () => {
+    const withTempo = { ...song, tempo: 132 }
+    expect(songFromHash(hashOf(songToLink(withTempo, ORIGIN)))).toEqual({ song: withTempo })
+    expect(songToJson(song)).toBe(JSON.stringify({ v: 1, ...song }))
+    expect(songToJson({ ...song, tempo: undefined })).toBe(songToJson(song))
+  })
+
+  it.each(['0', '-5', '1000', '90.5', '"90"', 'null', '{}'])('opens a song with the wrong tempo %s, without it', (tempo) => {
+    expect(songFromJson(`{"v":1,"title":"","kuden":"don","tempo":${tempo}}`)).toEqual({ song: { title: '', kuden: 'don' } })
   })
 
   it('says when the song needs newer code', () => {

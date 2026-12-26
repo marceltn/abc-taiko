@@ -60,7 +60,8 @@ test.describe('on a phone', () => {
   })
 
   test('keeps the note guide in reach while a long kuden is typed', async ({ taiko, page }) => {
-    await taiko.kuden.fill('don kon\n'.repeat(60))
+    await taiko.kuden.fill('don kon don kon\n'.repeat(120))
+    await expect(taiko.score.locator('g[data-name="bar"]')).toHaveCount(120)
     await page.evaluate(() => window.scrollTo(0, 900))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
     await expect(page.getByRole('button', { name: 'Note guide', exact: true })).toBeInViewport({ ratio: 1 })

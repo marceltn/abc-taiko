@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useRef, useState } from 'react';
 import type { NextPage } from 'next';
 import Container from '@mui/material/Container';
 import Box from '@mui/material/Box';
@@ -11,6 +12,8 @@ import useLibrary from '@/components/hooks/useLibrary';
 import { Help } from '@/components/Help';
 import TaikoNotationLink from '@/components/TaikoNotationLink';
 import MusicTitleInput from '@/components/inputs/MusicTitleInput';
+import TempoInput from '@/components/inputs/TempoInput';
+import selectText from '@/components/inputs/selectText';
 import ShareButton from '@/components/ShareButton';
 import SongsButton from '@/components/songs/SongsButton';
 import BackupNotice from '@/components/songs/BackupNotice';
@@ -18,8 +21,12 @@ import { currentSong, updateCurrentSong } from '@/components/song/library';
 
 const Home: NextPage = () => {
   const library = useLibrary()
-  const { title: musicTitle, kuden } = currentSong(library)
-  const [original, abc] = useKudenTranslate(kuden, musicTitle)
+  const song = currentSong(library)
+  const { title: musicTitle, kuden, tempo } = song
+  const { abc, notes } = useKudenTranslate(kuden, musicTitle, tempo)
+  const [cursor, setCursor] = useState<number | null>(null)
+  const kudenInput = useRef<HTMLTextAreaElement>(null)
+  const kudenBox = useRef<HTMLElement>(null)
 
   return (
     <Container maxWidth="lg">
@@ -38,19 +45,37 @@ const Home: NextPage = () => {
               musicTitle={musicTitle}
               setMusicTitle={(title) => updateCurrentSong({ title })}
             />
-            <SongsButton />
-            <ShareButton song={{ title: musicTitle, kuden }} />
+            <TempoInput tempo={tempo} setTempo={(tempo) => updateCurrentSong({ tempo })} />
+            {/* Together, so that on a very narrow phone both go to the line below. */}
+            <Box sx={{ display: 'flex', gap: { xs: 1, sm: 2 } }}>
+              <SongsButton />
+              <ShareButton song={song} />
+            </Box>
           </Grid>
-          <Grid size={{ xs: 12, md: 10 }}>
+          <Grid
+            size={{ xs: 12, md: 10 }}
+            sx={{
+              // While the keyboard of a phone is open, the last notes can still
+              // scroll to above it.
+              '@media (pointer: coarse)': { '&:has(#kuden-input:focus)': { pb: '60vh' } },
+            }}
+          >
             <KudenInput
               kuden={kuden}
               setKuden={(kuden) => updateCurrentSong({ kuden })}
+              onCursor={setCursor}
+              inputRef={kudenInput}
+              boxRef={kudenBox}
             />
             {/* Below the kuden, so that it never moves the text while typing. */}
             <BackupNotice library={library} />
             <AbcRender
               abc={abc}
-            ></AbcRender>
+              notes={notes}
+              cursor={cursor}
+              coverRef={kudenBox}
+              onNoteClick={({ from, to }) => kudenInput.current && selectText(kudenInput.current, from, to)}
+            />
           </Grid>
           <Grid size={{ md: 2 }} sx={{ display: { xs: 'none', md: 'block'}}}>
             <Help />
