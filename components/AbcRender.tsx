@@ -12,7 +12,9 @@ export default function AbcRender(props: AbcRenderProps) {
       const abcjs = await import("abcjs");
       const abc_editor = new abcjs.Editor("abc", { 
         canvas_id: "paper", 
-        warnings_id:"warnings" 
+        warnings_id:"warnings",
+        // Shrink the score to fit narrow screens instead of cutting it.
+        abcjsParams: { responsive: "resize" },
       });
       setAbcEditor(abc_editor)
     };
@@ -35,7 +37,10 @@ export default function AbcRender(props: AbcRenderProps) {
         value={props.abc}
       />
       <div id="warnings"></div>
-      <div id="paper"></div>
+      {/* 770px is the natural width of the score, so it never grows past it. */}
+      <div style={{ maxWidth: 770 }}>
+        <div id="paper"></div>
+      </div>
       {/* <div id="audio"></div><button className="activate-audio">Activate Audio</button>
       <div id="midi-download"></div>
       <button className="start">Start</button> */}
