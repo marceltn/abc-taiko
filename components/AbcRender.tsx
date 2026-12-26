@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import type * as Abcjs from 'abcjs'
 import { Box } from '@mui/material'
 import type { NotePlace } from './hooks/kudenToAbc'
+import useMessages from './i18n/useMessages'
 
 interface AbcRenderProps {
   abc: string
@@ -71,8 +72,9 @@ const keepInSight = (element: Element, cover: HTMLElement) => {
 }
 
 export default function AbcRender({ abc, staffWidth, notes = [], cursor = null, coverRef, onNoteClick }: AbcRenderProps) {
+  const t = useMessages()
   const [abcjs, setAbcjs] = useState<typeof Abcjs | null>(null)
-  const [warnings, setWarnings] = useState('')
+  const [warnings, setWarnings] = useState<string[] | null>(null)
   const paper = useRef<HTMLDivElement>(null)
   const drawn = useRef<Drawing | null>(null)
 
@@ -101,9 +103,10 @@ export default function AbcRender({ abc, staffWidth, notes = [], cursor = null, 
           selectTypes: false,
         })
         drawn.current = { abc, notes: findDrawnNotes(tune, notes) }
-        setWarnings(tune?.warnings?.join('\n') ?? 'No errors')
+        setWarnings(tune?.warnings ?? [])
       }
 
+      paper.current.querySelector('svg')?.setAttribute('aria-label', t.sheetMusic)
       paper.current.querySelectorAll(`.${CURRENT}`).forEach((element) => element.classList.remove(CURRENT))
       if (cursor === null) return
       const elements = noteAt(drawn.current?.notes ?? [], cursor)?.elements ?? []
@@ -113,7 +116,7 @@ export default function AbcRender({ abc, staffWidth, notes = [], cursor = null, 
 
     const timer = setTimeout(update, !drawn.current ? 0 : isNew ? TYPING_PAUSE : CURSOR_PAUSE)
     return () => clearTimeout(timer)
-  }, [abcjs, abc, staffWidth, notes, cursor, coverRef])
+  }, [abcjs, abc, staffWidth, notes, cursor, coverRef, t])
 
   const onClick = (ev: React.MouseEvent) => {
     // Right after typing, the drawing may still be of the text before.
@@ -138,7 +141,9 @@ export default function AbcRender({ abc, staffWidth, notes = [], cursor = null, 
 
   return (
     <>
-      <Box id="warnings" sx={{ mt: 2, whiteSpace: 'pre-line' }}>{warnings}</Box>
+      <Box id="warnings" sx={{ mt: 2, whiteSpace: 'pre-line' }}>
+        {warnings?.length === 0 ? t.noErrors : warnings?.join('\n')}
+      </Box>
       {/* 770px is the natural width of the score, so it never grows past it. */}
       <Box
         sx={{

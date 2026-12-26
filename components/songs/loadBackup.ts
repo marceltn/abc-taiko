@@ -1,37 +1,31 @@
 import { MAX_BACKUP_BYTES, songsFromBackup } from '../song/backup'
 import { mergeSongs } from '../song/library'
-
-const songs = (count: number) => `${count} ${count === 1 ? 'song' : 'songs'}`
+import { currentMessages } from '../i18n/language'
 
 // Adds the songs of the file and says what happened.
 export default async function loadBackup(file: File): Promise<{ ok: boolean; message: string }> {
-  const failed = (message: string) => ({ ok: false, message: `${message} Your songs did not change.` })
+  const t = currentMessages()
+  const failed = (message: string) => ({ ok: false, message: t.backupFailed(message) })
 
   let text: string
   try {
-    if (file.size > MAX_BACKUP_BYTES) return failed('This file is too big to be a backup.')
+    if (file.size > MAX_BACKUP_BYTES) return failed(t.backupTooBig)
     text = await file.text()
   } catch {
-    return failed('This file could not be opened.')
+    return failed(t.backupNotOpened)
   }
 
   const backup = songsFromBackup(text)
   if ('problem' in backup) {
-    return failed(
-      backup.problem === 'newer'
-        ? 'This backup needs a newer version of the page. Reload the page and try again.'
-        : 'This file is not a backup of abc taiko, or part of it is missing.'
-    )
+    return failed(backup.problem === 'newer' ? t.backupNewer : t.backupBroken)
   }
 
   const result = mergeSongs(backup.songs)
-  if (!result) return failed('There is no room in this browser for the songs of this backup.')
+  if (!result) return failed(t.backupNoRoom)
 
-  const parts = [`${songs(result.added)} added.`]
-  if (result.keptBoth) {
-    parts.push(`${songs(result.keptBoth)} differed from yours, so the other version was added with "(backup)" in the title.`)
-  }
-  if (result.alreadyHere) parts.push(`${songs(result.alreadyHere)} already here.`)
-  if (backup.unreadable) parts.push(`${songs(backup.unreadable)} could not be read.`)
+  const parts = [t.songsAdded(result.added)]
+  if (result.keptBoth) parts.push(t.songsKeptBoth(result.keptBoth))
+  if (result.alreadyHere) parts.push(t.songsAlreadyHere(result.alreadyHere))
+  if (backup.unreadable) parts.push(t.songsUnreadable(backup.unreadable))
   return { ok: backup.unreadable === 0, message: parts.join(' ') }
 }

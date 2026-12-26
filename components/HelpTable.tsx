@@ -1,22 +1,28 @@
 import React from 'react'
 import Image from 'next/image';
 import { Box } from '@mui/material';
+import type { Messages } from './i18n/en';
+import useMessages from './i18n/useMessages';
+
+type NoteName = {
+  [Key in keyof Messages]: Key extends `${string}Note` | `${string}Rest` ? Key : never
+}[keyof Messages]
 
 export type HelpTableItem = {
   note?: string,
   noteUrl: string,
-  noteAlt: string,
+  noteAlt: NoteName,
   kuden: string,
 }
 
 interface HelpTableProps {
-  title: string,
   dict: Array<HelpTableItem>
   // One short row per note, to fit them all on a phone screen.
   compact?: boolean
 }
 
 const HelpTable = (props: HelpTableProps) => {
+  const t = useMessages()
   const { dict, compact } = props
   const size = compact ? '36px' : '100px'
 
@@ -39,7 +45,7 @@ const HelpTable = (props: HelpTableProps) => {
           >
             <Image
               src={item.noteUrl}
-              alt={item.noteAlt}
+              alt={t[item.noteAlt]}
               fill
               sizes={size}
               style={{ objectFit: 'contain' }}

@@ -34,16 +34,19 @@ import {
 } from '../song/library'
 import loadBackup from './loadBackup'
 import saveBackup from './saveBackup'
+import useMessages, { useLanguage } from '../i18n/useMessages'
 
 interface SongsDialogProps {
   open: boolean
   onClose: () => void
 }
 
-const nameOf = (song: LibrarySong) => song.title.trim() || 'Untitled'
-const dateOf = (time: number) => new Date(time).toLocaleDateString(undefined, { dateStyle: 'medium' })
-
 export default function SongsDialog({ open, onClose }: SongsDialogProps) {
+  const t = useMessages()
+  const language = useLanguage()
+  const nameOf = (song: LibrarySong) => song.title.trim() || t.untitled
+  const dateOf = (time: number) => new Date(time).toLocaleDateString(language, { dateStyle: 'medium' })
+
   const { songs, currentId, lastBackup } = useLibrary()
   const fullScreen = useMediaQuery(useTheme().breakpoints.down('sm'))
   const fileInput = useRef<HTMLInputElement>(null)
@@ -88,12 +91,12 @@ export default function SongsDialog({ open, onClose }: SongsDialogProps) {
     <Snackbar
       key={deleted?.song.id}
       open={!!deleted}
-      message={deleted && `Deleted ${nameOf(deleted.song)}`}
+      message={deleted && t.deleted(nameOf(deleted.song))}
       autoHideDuration={15_000}
       onClose={(_, reason) => reason !== 'clickaway' && setDeleted(null)}
       action={
         <Button color="inherit" size="small" onClick={undoDelete}>
-          Undo
+          {t.undo}
         </Button>
       }
     />
@@ -110,20 +113,20 @@ export default function SongsDialog({ open, onClose }: SongsDialogProps) {
         aria-labelledby="songs-title"
       >
         <DialogTitle id="songs-title" sx={{ pr: 7 }}>
-          Your songs
+          {t.yourSongs}
         </DialogTitle>
-        <IconButton aria-label="Close songs" onClick={close} sx={{ position: 'absolute', right: 8, top: 12 }}>
+        <IconButton aria-label={t.closeSongs} onClick={close} sx={{ position: 'absolute', right: 8, top: 12 }}>
           <CloseIcon />
         </IconButton>
         <DialogContent>
           <Button variant="contained" fullWidth onClick={() => openAndClose(null)}>
-            New song
+            {t.newSong}
           </Button>
 
           {songs.length === 0 ? (
-            <Typography sx={{ my: 3 }}>No songs yet. What you write is saved here by itself.</Typography>
+            <Typography sx={{ my: 3 }}>{t.noSongs}</Typography>
           ) : (
-            <List aria-label="Songs">
+            <List aria-label={t.songs}>
               {songs.map((song) => (
                 <ListItem
                   key={song.id}
@@ -131,7 +134,7 @@ export default function SongsDialog({ open, onClose }: SongsDialogProps) {
                   secondaryAction={
                     <IconButton
                       edge="end"
-                      aria-label={`Options for ${nameOf(song)}`}
+                      aria-label={t.optionsFor(nameOf(song))}
                       aria-haspopup="menu"
                       onClick={(ev) => setMenu({ song, anchor: ev.currentTarget })}
                     >
@@ -146,7 +149,7 @@ export default function SongsDialog({ open, onClose }: SongsDialogProps) {
                   >
                     <ListItemText
                       primary={nameOf(song)}
-                      secondary={`${dateOf(song.updated)} · ${song.kuden.trim().slice(0, 80) || 'No kuden'}`}
+                      secondary={`${dateOf(song.updated)} · ${song.kuden.trim().slice(0, 80) || t.noKuden}`}
                       slotProps={{ primary: { noWrap: true }, secondary: { noWrap: true } }}
                     />
                   </ListItemButton>
@@ -156,28 +159,26 @@ export default function SongsDialog({ open, onClose }: SongsDialogProps) {
           )}
 
           <Typography variant="h6" component="h3" gutterBottom>
-            Backup
+            {t.backup}
           </Typography>
           <Typography variant="body2" gutterBottom>
-            Your songs are only in this browser. Safari can erase them if you use it for 7 days without
-            opening this page. Keep a backup file in iCloud Drive or Google Drive, and load it here or on
-            another device.
+            {t.backupAdvice}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {lastBackup ? `Last backup: ${dateOf(lastBackup)}` : 'No backup yet'}
+            {lastBackup ? t.lastBackup(dateOf(lastBackup)) : t.noBackup}
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 2 }}>
             <Button variant="outlined" disabled={songs.length === 0} onClick={saveBackup}>
-              Save backup
+              {t.saveBackup}
             </Button>
             <Button variant="outlined" onClick={() => fileInput.current?.click()}>
-              Load backup
+              {t.loadBackup}
             </Button>
             <input
               ref={fileInput}
               type="file"
               accept=".json,application/json"
-              aria-label="Backup file"
+              aria-label={t.backupFile}
               hidden
               onChange={onFile}
             />
@@ -188,15 +189,15 @@ export default function SongsDialog({ open, onClose }: SongsDialogProps) {
       </Dialog>
 
       <Menu open={!!menu} anchorEl={menu?.anchor} onClose={() => setMenu(null)}>
-        <MenuItem onClick={fromMenu(({ id, title }) => setRenaming({ id, title }))}>Rename</MenuItem>
-        <MenuItem onClick={fromMenu(duplicateSong)}>Duplicate</MenuItem>
+        <MenuItem onClick={fromMenu(({ id, title }) => setRenaming({ id, title }))}>{t.rename}</MenuItem>
+        <MenuItem onClick={fromMenu(duplicateSong)}>{t.duplicate}</MenuItem>
         <MenuItem
           onClick={fromMenu((song) => {
             setDeleted({ song, wasOpen: song.id === currentId })
             deleteSong(song.id)
           })}
         >
-          Delete
+          {t.delete}
         </MenuItem>
       </Menu>
 
@@ -208,21 +209,21 @@ export default function SongsDialog({ open, onClose }: SongsDialogProps) {
             setRenaming(null)
           }}
         >
-          <DialogTitle id="rename-title">Rename song</DialogTitle>
+          <DialogTitle id="rename-title">{t.renameSong}</DialogTitle>
           <DialogContent>
             <TextField
               autoFocus
               fullWidth
               variant="standard"
-              label="New title"
+              label={t.newTitle}
               value={renaming?.title ?? ''}
               onChange={(ev) => renaming && setRenaming({ ...renaming, title: ev.target.value })}
               slotProps={{ htmlInput: { maxLength: MAX_TITLE_LENGTH } }}
             />
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setRenaming(null)}>Cancel</Button>
-            <Button type="submit">Rename</Button>
+            <Button onClick={() => setRenaming(null)}>{t.cancel}</Button>
+            <Button type="submit">{t.rename}</Button>
           </DialogActions>
         </form>
       </Dialog>

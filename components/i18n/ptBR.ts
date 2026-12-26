@@ -1,0 +1,165 @@
+import type { Messages } from './en'
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const hits = (n: number) => count(n, 'batida', 'batidas')
+
+const ptBR: Messages = {
+  cancel: 'Cancelar',
+  close: 'Fechar',
+  newSong: 'Nova música',
+  saveBackup: 'Salvar backup',
+  kuden: 'Kuden',
+  tempo: 'Andamento',
+
+  settings: 'Configurações',
+  language: 'Idioma',
+  appearance: 'Aparência',
+  colorModes: { light: 'Claro', dark: 'Escuro', system: 'Igual ao aparelho' },
+
+  play: 'Tocar',
+  noteGuide: 'Guia de notas',
+  noteGuideShort: 'Guia',
+  closeNoteGuide: 'Fechar guia de notas',
+  wholeNote: 'semibreve na partitura',
+  halfNote: 'mínima na partitura',
+  quarterNote: 'semínima na partitura',
+  eighthNote: 'colcheia na partitura',
+  sixteenthNote: 'semicolcheia na partitura',
+  thirtySecondNote: 'fusa na partitura',
+  sixtyFourthNote: 'semifusa na partitura',
+  quarterRest: 'pausa de semínima na partitura',
+  eighthRest: 'pausa de colcheia na partitura',
+  sixteenthRest: 'pausa de semicolcheia na partitura',
+  taikoNotation: 'Notação de taiko (em inglês)',
+
+  sections: 'Seções',
+  sectionsHowTo: 'Para dar nome a uma parte da música, comece uma linha com o nome entre colchetes ou use Adicionar seção:',
+  sectionsResult:
+    'Qualquer nome serve. Ele aparece acima da partitura, e a parte começa em uma linha nova. Se o compasso anterior não estiver cheio, pausas completam ele.',
+  partB: 'Parte B',
+  dots: 'Pontos',
+  dotsHowTo: 'O ponto aumenta em metade a duração da nota anterior: Don. dura um tempo e meio.',
+  moreRests: 'Mais pausas',
+  moreRestsHowTo:
+    'x2, x3 e x4 são pausas de 2, 3 e 4 tempos. x e x1 são iguais a m, x/ é igual a su, e x// é igual a s.',
+
+  exampleSong: 'Música de exemplo',
+  openExample: 'Abrir a música de exemplo',
+  songKept: 'Sua música está guardada em Músicas',
+  backToMySong: 'Voltar à minha música',
+  exampleSections: {
+    Intro: 'Introdução',
+    'Part A': 'Parte A',
+    'Part B - rim': 'Parte B - aro',
+    'Part C - rests': 'Parte C - pausas',
+    'Part D - fast': 'Parte D - rápida',
+    Ending: 'Final',
+  },
+
+  musicTitle: 'Título',
+  tempoShort: 'BPM',
+  addSection: 'Adicionar seção',
+  sectionName: 'Seção',
+  sheetMusic: 'Partitura',
+  noErrors: 'Nenhum erro',
+
+  share: 'Enviar',
+  taikoScore: 'Partitura de taiko',
+  tooLongForLink: 'Esta partitura é longa demais para caber em um link. Tente enviar em duas partes.',
+  linkCopied: 'Link copiado',
+  shareThisScore: 'Enviar esta partitura',
+  copyThisLink: 'Copie este link e envie.',
+  link: 'Link',
+  sharedScore: 'Partitura compartilhada',
+  editCopy: 'Editar uma cópia',
+  writeScore: 'Escrever uma partitura',
+  linkProblems: {
+    broken: {
+      heading: 'Este link está incompleto',
+      advice: 'Uma parte deve ter se perdido no caminho. Peça o link de novo ou copie ele inteiro.',
+    },
+    newer: {
+      heading: 'Esta partitura precisa de uma versão mais nova da página',
+      advice: 'Recarregue a página para atualizar.',
+    },
+    'too-long': {
+      heading: 'Esta partitura é longa demais para abrir',
+      advice: 'Peça em partes menores.',
+    },
+  },
+
+  songs: 'Músicas',
+  yourSongs: 'Suas músicas',
+  closeSongs: 'Fechar músicas',
+  untitled: 'Sem título',
+  copyOf: (title) => `${title} (cópia)`,
+  noSongs: 'Nenhuma música ainda. O que você escreve é salvo aqui automaticamente.',
+  noKuden: 'Sem kuden',
+  optionsFor: (name) => `Opções de ${name}`,
+  rename: 'Renomear',
+  duplicate: 'Duplicar',
+  delete: 'Excluir',
+  deleted: (name) => `${name}: música excluída`,
+  undo: 'Desfazer',
+  renameSong: 'Renomear música',
+  newTitle: 'Novo título',
+
+  backup: 'Backup',
+  backupAdvice:
+    'Suas músicas estão só neste navegador. O Safari pode apagar tudo se você usar ele por 7 dias sem abrir esta página. Guarde um arquivo de backup no iCloud Drive ou no Google Drive e carregue aqui ou em outro aparelho.',
+  lastBackup: (date) => `Último backup: ${date}`,
+  noBackup: 'Nenhum backup ainda',
+  loadBackup: 'Carregar backup',
+  backupFile: 'Arquivo de backup',
+  saveFailed: 'O navegador não conseguiu salvar sua última mudança. Salve um backup agora, antes de fechar esta página.',
+  onlyInThisBrowser: (n) =>
+    n === 1 ? '1 música está só neste navegador' : `${n} músicas estão só neste navegador`,
+  backupFailed: (reason) => `${reason} Suas músicas não mudaram.`,
+  backupTooBig: 'Este arquivo é grande demais para ser um backup.',
+  backupNotOpened: 'Não foi possível abrir este arquivo.',
+  backupNewer: 'Este backup precisa de uma versão mais nova da página. Recarregue a página e tente de novo.',
+  backupBroken: 'Este arquivo não é um backup do abc taiko, ou falta uma parte dele.',
+  backupNoRoom: 'Não há espaço neste navegador para as músicas deste backup.',
+  songsAdded: (n) => count(n, 'música adicionada.', 'músicas adicionadas.'),
+  songsKeptBoth: (n) =>
+    n === 1
+      ? '1 música era diferente da sua, então a outra versão foi adicionada com "(backup)" no título.'
+      : `${n} músicas eram diferentes das suas, então as outras versões foram adicionadas com "(backup)" no título.`,
+  songsAlreadyHere: (n) => count(n, 'música já estava aqui.', 'músicas já estavam aqui.'),
+  songsUnreadable: (n) => count(n, 'música não pôde ser lida.', 'músicas não puderam ser lidas.'),
+
+  playTheTaiko: 'Tocar o taiko',
+  bpm: (n) => `${n} bpm`,
+  shortestNote: 'Nota mais curta',
+  eighths: 'Colcheias',
+  sixteenths: 'Semicolcheias',
+  start: 'Iniciar',
+  stop: 'Parar',
+  beforeTake: 'Quatro cliques, depois toque.',
+  getReady: 'Prepare-se',
+  recording: (n) => `Gravando, ${hits(n)}`,
+  emptyTake: 'Nenhuma batida depois dos quatro cliques. Tente de novo.',
+  takeReady: 'Gravação pronta. A partitura está abaixo do tambor.',
+  take: 'Gravação',
+  droppedHits: (n) =>
+    n === 1
+      ? '1 batida ficou de fora por estar perto demais de outra. O kuden não mostra as duas mãos ao mesmo tempo.'
+      : `${n} batidas ficaram de fora por estarem perto demais de outras. O kuden não mostra as duas mãos ao mesmo tempo.`,
+  tryFasterNotes: 'Se eram notas rápidas, escolha 1/16.',
+  doubtfulHits: (n, total) =>
+    `${n} de ${total} batidas ${n === 1 ? 'caiu' : 'caíram'} quase no meio entre duas posições, então confira o ritmo. Um andamento mais lento ajuda.`,
+  playAgain: 'Tocar de novo',
+  undoTake: 'Desfazer gravação',
+  redoTake: 'Refazer gravação',
+  playAdvice:
+    'Toque no tambor para experimentar antes de começar. Fones Bluetooth atrasam os cliques, então use o alto-falante ou um cabo.',
+  backToEditor: 'Voltar ao editor',
+  drum: 'Taiko: Kon à esquerda e Don à direita da pele, Ran à esquerda e Can à direita do aro',
+  key: (name) => `tecla ${name}`,
+  useInEditor: 'Usar no editor',
+  editorNotEmpty: 'O editor não está vazio',
+  addTakeQuestion: 'Adicionar esta gravação ao fim da música aberta ou criar uma música nova?',
+  addToEnd: 'Adicionar ao fim',
+}
+
+export default ptBR

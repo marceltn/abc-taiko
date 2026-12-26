@@ -2,6 +2,7 @@ import React, { memo, useEffect, useRef } from 'react'
 import { Box } from '@mui/material'
 import { SKIN_RADIUS, strokeAt, strokeKeys } from './strokes'
 import type { Stroke } from './takeToKuden'
+import useMessages from '../i18n/useMessages'
 
 interface TaikoPadProps {
   onHit: (stroke: Stroke, timeStamp: number) => void
@@ -35,6 +36,7 @@ const isTyping = (target: EventTarget | null) =>
   (target.isContentEditable || target.matches('textarea, select, input:not([type="range"])'))
 
 function TaikoPad({ onHit, onRelease }: TaikoPadProps) {
+  const t = useMessages()
   const stage = useRef<HTMLDivElement>(null)
   const drum = useRef<SVGSVGElement>(null)
 
@@ -101,7 +103,7 @@ function TaikoPad({ onHit, onRelease }: TaikoPadProps) {
         ref={drum}
         viewBox={`${-RADIUS} ${-RADIUS} ${RADIUS * 2} ${RADIUS * 2}`}
         role="img"
-        aria-label="Taiko: Kon on the left and Don on the right of the skin, Ran on the left and Can on the right of the rim"
+        aria-label={t.drum}
         // Leaves room for the bar and the controls above it on any screen.
         sx={{ display: 'block', width: 'clamp(150px, 100svh - 270px, 420px)', maxWidth: '100%' }}
       >
@@ -118,7 +120,7 @@ function TaikoPad({ onHit, onRelease }: TaikoPadProps) {
               dy="14"
               sx={{ fontSize: 10, fontWeight: 400, '@media (hover: none)': { display: 'none' } }}
             >
-              {`key ${keyName}`}
+              {t.key(keyName)}
             </Box>
           </text>
         ))}

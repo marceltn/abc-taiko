@@ -9,6 +9,7 @@ import theme, { COLOR_MODE_KEY } from '@/src/theme';
 import createEmotionCache from '@/src/createEmotionCache';
 import AppBar from '@/components/AppBar';
 import BrowserBar from '@/components/BrowserBar';
+import useDocumentLanguage from '@/components/i18n/useDocumentLanguage';
 
 // Client-side cache, shared for the whole session of the user in the browser.
 const clientSideEmotionCache = createEmotionCache();
@@ -19,6 +20,7 @@ interface MyAppProps extends AppProps {
 
 export default function MyApp(props: MyAppProps) {
   const { Component, emotionCache = clientSideEmotionCache, pageProps } = props;
+  useDocumentLanguage();
   return (
     <CacheProvider value={emotionCache}>
       <Head>

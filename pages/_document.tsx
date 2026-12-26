@@ -4,6 +4,7 @@ import createEmotionServer from '@emotion/server/create-instance';
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { BROWSER_BAR, COLOR_MODE_KEY } from '@/src/theme';
 import createEmotionCache from '@/src/createEmotionCache';
+import { HIDE_CSS, hideUntilTranslated } from '@/components/i18n/useDocumentLanguage';
 
 export default class MyDocument extends Document {
   render() {
@@ -13,6 +14,8 @@ export default class MyDocument extends Document {
           {/* PWA primary color. BrowserBar changes both when a mode is chosen. */}
           <meta name="theme-color" media="(prefers-color-scheme: light)" content={BROWSER_BAR.light} />
           <meta name="theme-color" media="(prefers-color-scheme: dark)" content={BROWSER_BAR.dark} />
+          <style dangerouslySetInnerHTML={{ __html: HIDE_CSS }} />
+          <script dangerouslySetInnerHTML={{ __html: hideUntilTranslated }} />
           <link rel="shortcut icon" href="/taiko.png" />
           <link
             rel="stylesheet"

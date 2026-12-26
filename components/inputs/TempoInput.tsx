@@ -1,4 +1,5 @@
 import { TextField } from '@mui/material'
+import useMessages from '../i18n/useMessages'
 
 interface TempoInputProps {
   tempo?: number
@@ -7,10 +8,11 @@ interface TempoInputProps {
 
 // Optional: without a tempo, the score shows none.
 export default function TempoInput({ tempo, setTempo }: TempoInputProps) {
+  const t = useMessages()
   return (
     <TextField
       id="tempo-field"
-      label="Tempo"
+      label={t.tempoShort}
       variant="standard"
       // Narrow enough for one line with the title and the buttons on phones.
       sx={{ width: { xs: 48, sm: 72 } }}

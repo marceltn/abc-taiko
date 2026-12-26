@@ -1,0 +1,168 @@
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const hits = (n: number) => count(n, 'hit', 'hits')
+const songs = (n: number) => count(n, 'song', 'songs')
+
+// Words of the notation (don, kon, can, ran and the rests) are the same in every
+// language, so they are not here.
+const en = {
+  cancel: 'Cancel',
+  close: 'Close',
+  newSong: 'New song',
+  saveBackup: 'Save backup',
+  kuden: 'Kuden',
+  tempo: 'Tempo',
+
+  settings: 'Settings',
+  language: 'Language',
+  appearance: 'Appearance',
+  colorModes: { light: 'Light', dark: 'Dark', system: 'Same as device' },
+
+  play: 'Play',
+  noteGuide: 'Note guide',
+  // What a button of the top bar shows: a phone has little room there.
+  noteGuideShort: 'Guide',
+  closeNoteGuide: 'Close note guide',
+  wholeNote: 'music notation whole note',
+  halfNote: 'music notation half note',
+  quarterNote: 'music notation quarter note',
+  eighthNote: 'music notation eighth note',
+  sixteenthNote: 'music notation sixteenth note',
+  thirtySecondNote: 'music notation thirty-second note',
+  sixtyFourthNote: 'music notation sixty-fourth note',
+  quarterRest: 'music notation quarter note pause',
+  eighthRest: 'music notation eighth note pause',
+  sixteenthRest: 'music notation sixteenth note pause',
+  taikoNotation: 'Taiko notation',
+
+  sections: 'Sections',
+  sectionsHowTo: 'To name a part of the song, start a line with the name in brackets, or use Add section:',
+  sectionsResult:
+    'Any name works. It goes above the score, and the part starts on a new line. If the measure before it is not full, rests fill it.',
+  partB: 'Part B',
+  dots: 'Dots',
+  dotsHowTo: 'A dot makes the note before it half as long again: Don. lasts one and a half beats.',
+  moreRests: 'More rests',
+  moreRestsHowTo:
+    'x2, x3 and x4 are rests of 2, 3 and 4 beats. x and x1 are the same as m, x/ is the same as su, and x// is the same as s.',
+
+  exampleSong: 'Example song',
+  openExample: 'Open the example song',
+  songKept: 'Your song is kept in Songs',
+  backToMySong: 'Back to my song',
+  // The sections of the example song, by their name in English.
+  exampleSections: {
+    Intro: 'Intro',
+    'Part A': 'Part A',
+    'Part B - rim': 'Part B - rim',
+    'Part C - rests': 'Part C - rests',
+    'Part D - fast': 'Part D - fast',
+    Ending: 'Ending',
+  },
+
+  musicTitle: 'Music Title',
+  // Stays short: the field is as narrow as three digits.
+  tempoShort: 'Tempo',
+  addSection: 'Add section',
+  sectionName: 'Section',
+  sheetMusic: 'Sheet Music',
+  noErrors: 'No errors',
+
+  share: 'Share',
+  taikoScore: 'Taiko score',
+  tooLongForLink: 'This score is too long to fit in a link. Try sharing it in two parts.',
+  linkCopied: 'Link copied',
+  shareThisScore: 'Share this score',
+  copyThisLink: 'Copy this link and send it.',
+  link: 'Link',
+  sharedScore: 'Shared score',
+  editCopy: 'Edit a copy',
+  writeScore: 'Write a score',
+  linkProblems: {
+    broken: {
+      heading: 'This link is incomplete',
+      advice: 'Part of it was probably lost on the way. Ask for the link again, or copy all of it.',
+    },
+    newer: {
+      heading: 'This score needs a newer version of the page',
+      advice: 'Reload the page to update it.',
+    },
+    'too-long': {
+      heading: 'This score is too long to open',
+      advice: 'Ask for it in smaller parts.',
+    },
+  },
+
+  songs: 'Songs',
+  yourSongs: 'Your songs',
+  closeSongs: 'Close songs',
+  untitled: 'Untitled',
+  copyOf: (title: string) => `${title} (copy)`,
+  noSongs: 'No songs yet. What you write is saved here by itself.',
+  noKuden: 'No kuden',
+  optionsFor: (name: string) => `Options for ${name}`,
+  rename: 'Rename',
+  duplicate: 'Duplicate',
+  delete: 'Delete',
+  deleted: (name: string) => `Deleted ${name}`,
+  undo: 'Undo',
+  renameSong: 'Rename song',
+  newTitle: 'New title',
+
+  backup: 'Backup',
+  backupAdvice:
+    'Your songs are only in this browser. Safari can erase them if you use it for 7 days without opening this page. Keep a backup file in iCloud Drive or Google Drive, and load it here or on another device.',
+  lastBackup: (date: string) => `Last backup: ${date}`,
+  noBackup: 'No backup yet',
+  loadBackup: 'Load backup',
+  backupFile: 'Backup file',
+  saveFailed: 'The browser could not save your last change. Save a backup now, before you close this page.',
+  onlyInThisBrowser: (n: number) =>
+    n === 1 ? '1 song is only in this browser' : `${n} songs are only in this browser`,
+  backupFailed: (reason: string) => `${reason} Your songs did not change.`,
+  backupTooBig: 'This file is too big to be a backup.',
+  backupNotOpened: 'This file could not be opened.',
+  backupNewer: 'This backup needs a newer version of the page. Reload the page and try again.',
+  backupBroken: 'This file is not a backup of abc taiko, or part of it is missing.',
+  backupNoRoom: 'There is no room in this browser for the songs of this backup.',
+  songsAdded: (n: number) => `${songs(n)} added.`,
+  songsKeptBoth: (n: number) =>
+    `${songs(n)} differed from yours, so the other version was added with "(backup)" in the title.`,
+  songsAlreadyHere: (n: number) => `${songs(n)} already here.`,
+  songsUnreadable: (n: number) => `${songs(n)} could not be read.`,
+
+  playTheTaiko: 'Play the taiko',
+  bpm: (n: number) => `${n} bpm`,
+  shortestNote: 'Shortest note',
+  eighths: 'Eighths',
+  sixteenths: 'Sixteenths',
+  start: 'Start',
+  stop: 'Stop',
+  beforeTake: 'Four clicks, then play.',
+  getReady: 'Get ready',
+  recording: (n: number) => `Recording, ${hits(n)}`,
+  emptyTake: 'No hits after the four clicks. Try again.',
+  takeReady: 'Take ready. The score is below the drum.',
+  take: 'Take',
+  droppedHits: (n: number) =>
+    `${hits(n)} left out for being too close to another one. Kuden cannot show both hands at once.`,
+  tryFasterNotes: 'If they were fast notes, choose 1/16.',
+  doubtfulHits: (n: number, total: number) =>
+    `${hits(n)} of ${total} fell almost halfway between two places, so check the rhythm. A slower tempo helps.`,
+  playAgain: 'Play again',
+  undoTake: 'Undo take',
+  redoTake: 'Redo take',
+  playAdvice:
+    'Tap the drum to try it before you start. Bluetooth headphones delay the clicks, so play with the speaker or a cable.',
+  backToEditor: 'Back to the editor',
+  drum: 'Taiko: Kon on the left and Don on the right of the skin, Ran on the left and Can on the right of the rim',
+  key: (name: string) => `key ${name}`,
+  useInEditor: 'Use in the editor',
+  editorNotEmpty: 'The editor is not empty',
+  addTakeQuestion: 'Add this take to the end of the open song, or make it a new song?',
+  addToEnd: 'Add to the end',
+}
+
+// The other languages must have every one of these texts, or the build fails.
+export type Messages = typeof en
+
+export default en

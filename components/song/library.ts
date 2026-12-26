@@ -1,5 +1,7 @@
-import { EXAMPLE_SONG } from './exampleSong'
+import { isExampleSong } from './exampleSong'
 import { isSameSong, songFromData, songToData, type Song } from './song'
+import type { Messages } from '../i18n/en'
+import { currentMessages, LANGUAGES, messagesIn } from '../i18n/language'
 
 // The songs kept in this browser. Each one has its own storage key, so that two
 // tabs writing different songs never overwrite each other.
@@ -204,7 +206,7 @@ export const updateCurrentSong = (changes: Partial<Song>) => {
 }
 
 export const duplicateSong = (song: Song) =>
-  saveSong({ ...song, id: newId(), title: song.title.trim() && `${song.title} (copy)`, updated: Date.now() })
+  saveSong({ ...song, id: newId(), title: song.title.trim() && currentMessages().copyOf(song.title), updated: Date.now() })
 
 export const deleteSong = (id: string) => {
   const { songs, currentId } = readLibrary()
@@ -222,7 +224,7 @@ export const songsWithoutBackup = ({ songs, lastBackup }: Library): LibrarySong[
       song.updated > lastBackup &&
       (song.title.trim() || song.kuden.trim()) &&
       // The page always has the example.
-      !isSameSong(song, EXAMPLE_SONG)
+      !isExampleSong(song)
   )
 
 export const markBackup = (time: number) => {
@@ -256,8 +258,11 @@ export const mergeSongs = (incoming: LibrarySong[]): MergeResult | null => {
 
   for (const song of incoming) {
     const isTaken = isStored(song.id) || [...before.songs, ...toAdd].some(({ id }) => id === song.id)
-    const backupTitle = `${song.title.trim() || 'Untitled'} (backup)`
-    if (has(song) || (isTaken && has({ ...song, title: backupTitle }))) {
+    const titleIn = ({ untitled }: Messages) => `${song.title.trim() || untitled} (backup)`
+    const backupTitle = titleIn(currentMessages())
+    // The file may have been loaded before in another language.
+    const isLoaded = LANGUAGES.some(({ language }) => has({ ...song, title: titleIn(messagesIn(language)) }))
+    if (has(song) || (isTaken && isLoaded)) {
       result.alreadyHere++
     } else if (isTaken) {
       toAdd.push({ ...song, id: newId(), title: backupTitle })

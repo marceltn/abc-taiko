@@ -1,6 +1,7 @@
 import { parseOnly } from 'abcjs'
 import kudenToAbc, { SPELLINGS, parseSections, translateKuden } from '../hooks/kudenToAbc'
-import { EXAMPLE_SONG } from './exampleSong'
+import { LANGUAGES, messagesIn } from '../i18n/language'
+import { EXAMPLE_SONG, exampleSongIn, isExampleSong } from './exampleSong'
 import { songFromJson, songToJson } from './song'
 
 const { title, kuden, tempo } = EXAMPLE_SONG
@@ -33,6 +34,19 @@ describe('the example song', () => {
     // One line of kuden is one measure, so that it is easy to follow.
     const measures = kuden.split('\n').filter((line) => line && !line.startsWith('['))
     expect(kudenToAbc(kuden).match(/\|/g)).toHaveLength(measures.length)
+  })
+
+  it.each(LANGUAGES)('changes only its names in $name', ({ language }) => {
+    const { exampleSections } = messagesIn(language)
+    const names = [...kuden.matchAll(/^\[(.+)\]$/gm)].map((match) => match[1])
+    // A new section needs a name in every language.
+    expect(Object.keys(exampleSections)).toEqual(names)
+
+    const song = exampleSongIn(messagesIn(language))
+    expect(parseSections(song.kuden).slice(1).map(({ name }) => name)).toEqual(Object.values(exampleSections))
+    expect(song.kuden.replace(/^\[.*\]$/gm, '[]')).toBe(kuden.replace(/^\[.*\]$/gm, '[]'))
+    expect(isExampleSong(song)).toBe(true)
+    expect(isExampleSong({ ...song, kuden: `${song.kuden} don` })).toBe(false)
   })
 
   it('can be shared and saved', () => {
