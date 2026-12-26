@@ -1,6 +1,6 @@
 import React from 'react'
 import Image from 'next/image';
-import { Box, Grid } from '@mui/material';
+import { Box } from '@mui/material';
 
 export type HelpTableItem = {
   note?: string,
@@ -21,7 +21,7 @@ const HelpTable = (props: HelpTableProps) => {
     <Box>
       {dict.map((item: HelpTableItem) => (
         <Box key={item.kuden}>
-          <Box position="relative" width="100px" height="100px">
+          <Box sx={{ position: 'relative', width: '100px', height: '100px' }}>
             {item.kuden}
             <Image
               src={item.noteUrl}
