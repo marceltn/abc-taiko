@@ -58,16 +58,22 @@ const pauses = [
   }
 ]
 
-export const Help = () => {
+interface HelpProps {
+  compact?: boolean
+}
+
+export const Help = ({ compact }: HelpProps) => {
   return (
     <>
       <HelpTable
         title="Notes"
         dict={notes}
+        compact={compact}
       />
       <HelpTable
         title="Notes"
         dict={pauses}
+        compact={compact}
       />
     </>
   )
