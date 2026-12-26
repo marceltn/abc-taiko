@@ -45,7 +45,8 @@ const findDrawnNotes = (tune: Abcjs.TuneObject | undefined, notes: NotePlace[]):
   return notes.map((note) => {
     const elements: Element[] = []
     while (next < written.length && written[next].startChar < note.abcTo) {
-      elements.push(...(written[next].abselem?.elemset ?? []))
+      // Before the note there may be rests that fill the measure of a section.
+      if (written[next].startChar >= note.abcFrom) elements.push(...(written[next].abselem?.elemset ?? []))
       next++
     }
     return { note, elements }
