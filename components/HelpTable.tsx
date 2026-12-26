@@ -30,7 +30,13 @@ const HelpTable = (props: HelpTableProps) => {
           sx={compact ? { display: 'flex', flexDirection: 'row-reverse', justifyContent: 'flex-end', alignItems: 'center', gap: 2 } : undefined}
         >
           {item.kuden}
-          <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+          <Box
+            sx={[
+              { position: 'relative', width: size, height: size, flexShrink: 0 },
+              // The pictures are black on a transparent background.
+              (theme) => theme.applyStyles('dark', { filter: 'invert(1)' }),
+            ]}
+          >
             <Image
               src={item.noteUrl}
               alt={item.noteAlt}

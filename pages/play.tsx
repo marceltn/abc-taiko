@@ -104,7 +104,10 @@ const Play: NextPage = () => {
               return (
                 <Box
                   key={i}
-                  sx={{ width: 18, height: 18, borderRadius: '50%', bgcolor: isOn ? color : 'grey.300' }}
+                  sx={[
+                    { width: 18, height: 18, borderRadius: '50%', bgcolor: isOn ? color : 'grey.300' },
+                    !isOn && ((theme) => theme.applyStyles('dark', { bgcolor: 'grey.700' })),
+                  ]}
                 />
               )
             })}

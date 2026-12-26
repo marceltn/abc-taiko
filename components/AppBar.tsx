@@ -7,6 +7,7 @@ import Button from '@mui/material/Button';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import NoteGuide from './NoteGuide';
+import SettingsButton from './SettingsButton';
 
 export default function AppBar() {
   const { pathname } = useRouter();
@@ -25,6 +26,7 @@ export default function AppBar() {
             </Button>
           )}
           <NoteGuide />
+          <SettingsButton />
           {/* <Button color="inherit">Login</Button> */}
         </Toolbar>
       </AppBarUI>

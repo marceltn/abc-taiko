@@ -143,7 +143,9 @@ export default function AbcRender({ abc, staffWidth, notes = [], cursor = null, 
       <Box
         sx={{
           maxWidth: 770,
-          [`& .${CURRENT}, & .${CURRENT} *`]: { fill: (theme) => theme.palette.primary.main },
+          // Paper is white, also when the screen is dark.
+          '@media print': { color: 'common.black' },
+          [`& .${CURRENT}, & .${CURRENT} *`]: { fill: (theme) => theme.vars!.palette.primary.main },
           ...(onNoteClick && { '& [data-name="note"], & [data-name="rest"]': { cursor: 'pointer' } }),
         }}
       >
