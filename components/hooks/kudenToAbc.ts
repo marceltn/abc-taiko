@@ -1,5 +1,4 @@
 const regexInitChar = /(don|kon|can|ran|do|ko|ca|ra|d|k|c|r|su|s|x[1-4]|x\/\/|x\/|x|m)/
-const header = 'X:1\nM: 4/4\nL: 1/4\nK: stafflines=1\n'
 const beatsPerMeasure = 4
 const measuresTotalPerLine = 4
 
@@ -90,8 +89,15 @@ const formatLength = (beats: number): string => {
   return denominator === 1 ? `${numerator}` : `${numerator}/${denominator}`
 }
 
-export default function kudenToAbc(kuden: string): string {
-  let abc = header
+const buildHeader = (title: string): string => {
+  // '%' starts a comment in abc and would cut the title, so use the full-width sign
+  const safeTitle = title.trim().replace(/%/g, '％')
+  const titleField = safeTitle ? `T: ${safeTitle}\n` : ''
+  return `X:1\n${titleField}M: 4/4\nL: 1/4\nK: stafflines=1\n`
+}
+
+export default function kudenToAbc(kuden: string, title = ''): string {
+  let abc = buildHeader(title)
   let beatsInMeasure = 0
   let measuresInLine = 0
 
