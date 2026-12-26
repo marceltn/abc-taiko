@@ -30,7 +30,8 @@ describe('Help', () => {
       const image = screen.getByAltText(`music notation ${name} note`)
       const spellings = image.parentElement!.parentElement!.textContent!.split(' ')
       const drawn = spellings.map((kuden) => kudenToAbc(kuden).split('\n').pop()!.replace('|', ''))
-      expect(drawn).toEqual(['c', 'A', '!style=x!c', '!style=x!A'].map((note) => note + length))
+      const rim = name === 'whole' || name === 'half' ? '!style=rhythm!' : '!style=x!'
+      expect(drawn).toEqual(['c', 'A', `${rim}c`, `${rim}A`].map((note) => note + length))
     }
   })
 })

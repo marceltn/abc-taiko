@@ -78,6 +78,11 @@ const splitIntoNoteValues = (beats: number): number[] => {
   return values
 }
 
+// abcjs draws the same cross for every length. As with round heads, a half note
+// or longer needs a hollow one, which abcjs has only in its rhythm style.
+const withHead = (symbol: string, beats: number): string =>
+  beats >= 2 ? symbol.replace('style=x', 'style=rhythm') : symbol
+
 const formatLength = (beats: number): string => {
   if (beats === 1) return ''
   if (beats === 0.5) return '/'
@@ -116,7 +121,7 @@ export default function kudenToAbc(kuden: string, title = ''): string {
 
       const tie = symbol === REST ? '' : '-'
       abc += splitIntoNoteValues(beatsToWrite)
-        .map((value) => symbol + formatLength(value))
+        .map((value) => withHead(symbol, value) + formatLength(value))
         .join(tie)
       if (remaining > 0) abc += tie
 

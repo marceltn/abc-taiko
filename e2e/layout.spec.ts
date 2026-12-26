@@ -68,3 +68,11 @@ test('shows the help beside the score only on wide screens', async ({ taiko, pag
     }
   }
 })
+
+test('has a tab icon that loads', async ({ taiko, page }) => {
+  await expect(taiko.kuden).toBeVisible()
+  const href = await page.locator('link[rel~="icon"]').getAttribute('href')
+  const response = await page.request.get(href!)
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toBe('image/png')
+})
