@@ -5,6 +5,7 @@ import type { NotePlace } from './hooks/kudenToAbc'
 
 interface AbcRenderProps {
   abc: string
+  staffWidth: number
   // The rest is only for a score that is being written.
   notes?: NotePlace[]
   // Position of the cursor in the kuden. Its note is marked and kept on screen.
@@ -68,7 +69,7 @@ const keepInSight = (element: Element, cover: HTMLElement) => {
   window.scrollBy({ top: note.top - (parseFloat(top) + covered.height + STAFF_ROOM), behavior: 'instant' })
 }
 
-export default function AbcRender({ abc, notes = [], cursor = null, coverRef, onNoteClick }: AbcRenderProps) {
+export default function AbcRender({ abc, staffWidth, notes = [], cursor = null, coverRef, onNoteClick }: AbcRenderProps) {
   const [abcjs, setAbcjs] = useState<typeof Abcjs | null>(null)
   const [warnings, setWarnings] = useState('')
   const paper = useRef<HTMLDivElement>(null)
@@ -95,6 +96,7 @@ export default function AbcRender({ abc, notes = [], cursor = null, coverRef, on
         const [tune] = abcjs.renderAbc(paper.current, abc, {
           // Shrink the score to fit narrow screens instead of cutting it.
           responsive: 'resize',
+          staffwidth: staffWidth,
           selectTypes: false,
         })
         drawn.current = { abc, notes: findDrawnNotes(tune, notes) }
@@ -110,7 +112,7 @@ export default function AbcRender({ abc, notes = [], cursor = null, coverRef, on
 
     const timer = setTimeout(update, !drawn.current ? 0 : isNew ? TYPING_PAUSE : CURSOR_PAUSE)
     return () => clearTimeout(timer)
-  }, [abcjs, abc, notes, cursor, coverRef])
+  }, [abcjs, abc, staffWidth, notes, cursor, coverRef])
 
   const onClick = (ev: React.MouseEvent) => {
     // Right after typing, the drawing may still be of the text before.

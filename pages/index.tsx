@@ -23,7 +23,7 @@ const Home: NextPage = () => {
   const library = useLibrary()
   const song = currentSong(library)
   const { title: musicTitle, kuden, tempo } = song
-  const { abc, notes } = useKudenTranslate(kuden, musicTitle, tempo)
+  const { abc, notes, staffWidth } = useKudenTranslate(kuden, musicTitle, tempo)
   const [cursor, setCursor] = useState<number | null>(null)
   const kudenInput = useRef<HTMLTextAreaElement>(null)
   const kudenBox = useRef<HTMLElement>(null)
@@ -71,6 +71,7 @@ const Home: NextPage = () => {
             <BackupNotice library={library} />
             <AbcRender
               abc={abc}
+              staffWidth={staffWidth}
               notes={notes}
               cursor={cursor}
               coverRef={kudenBox}

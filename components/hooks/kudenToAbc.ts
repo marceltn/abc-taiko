@@ -1,5 +1,5 @@
 const beatsPerMeasure = 4
-const measuresTotalPerLine = 4
+const MEASURES_PER_LINE = 4
 
 interface Sound {
   symbol: string
@@ -130,13 +130,13 @@ const formatLength = (beats: number): string => {
   return denominator === 1 ? `${numerator}` : `${numerator}/${denominator}`
 }
 
-const buildHeader = (title: string, tempo?: number): string => {
+const buildHeader = (title: string, tempo: number | undefined, numbered: boolean): string => {
   // '%' starts a comment in abc and would cut the title, so use the full-width sign.
   // A line break would let the rest of the title be read as abc of its own.
   const safeTitle = title.replace(/[\x00-\x1f\x7f\u2028\u2029]+/g, ' ').trim().replace(/%/g, '％')
   const titleField = safeTitle ? `T: ${safeTitle}\n` : ''
   const tempoField = tempo ? `Q: 1/4=${tempo}\n` : ''
-  return `X:1\n${titleField}M: 4/4\nL: 1/4\n${tempoField}K: stafflines=1\n`
+  return `X:1\n${titleField}M: 4/4\nL: 1/4\n${tempoField}${numbered ? '%%measurenb 0\n' : ''}K: stafflines=1\n`
 }
 
 export interface Translation {
@@ -144,8 +144,19 @@ export interface Translation {
   notes: NotePlace[]
 }
 
-export function translateKuden(kuden: string, title = '', tempo?: number): Translation {
-  let abc = buildHeader(title, tempo)
+interface Layout {
+  measuresPerLine?: number
+  // The number of the first measure at the start of each line.
+  numbered?: boolean
+}
+
+export function translateKuden(
+  kuden: string,
+  title = '',
+  tempo?: number,
+  { measuresPerLine = MEASURES_PER_LINE, numbered = false }: Layout = {}
+): Translation {
+  let abc = buildHeader(title, tempo, numbered)
   const notes: NotePlace[] = []
   let beatsInMeasure = 0
   let measuresInLine = 0
@@ -172,7 +183,7 @@ export function translateKuden(kuden: string, title = '', tempo?: number): Trans
         beatsInMeasure = 0
         measuresInLine += 1
       }
-      if (measuresInLine === measuresTotalPerLine) {
+      if (measuresInLine === measuresPerLine) {
         abc += '\n'
         measuresInLine = 0
       }
