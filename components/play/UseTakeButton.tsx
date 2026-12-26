@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/router'
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material'
+import { storageKey } from '../hooks/useStorage'
 import addToKuden from './addToKuden'
 
-const KUDEN_KEY = '@abc-taiko/kuden'
+const KUDEN_KEY = storageKey('kuden')
 
 // Hands the take to the editor, which reads the same stored kuden. Never
 // replaces a kuden without asking.
