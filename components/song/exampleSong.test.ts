@@ -1,0 +1,41 @@
+import { parseOnly } from 'abcjs'
+import kudenToAbc, { SPELLINGS, parseSections, translateKuden } from '../hooks/kudenToAbc'
+import { EXAMPLE_SONG } from './exampleSong'
+import { songFromJson, songToJson } from './song'
+
+const { title, kuden, tempo } = EXAMPLE_SONG
+const written = translateKuden(kuden).notes.map(({ from, to }) => kuden.slice(from, to))
+
+describe('the example song', () => {
+  // A new spelling fails here until the example uses it.
+  it.each(SPELLINGS)('uses %s', (spelling) => {
+    expect(written).toContain(spelling)
+  })
+
+  // Notation that is not a spelling. Add new kinds here.
+  it.each<[string, () => boolean]>([
+    ['a dotted note', () => written.some((note) => note.endsWith('.'))],
+    ['sections', () => parseSections(kuden).filter(({ name }) => name).length > 1],
+    ['a measure left short before a section', () => /z\|\nP:/.test(kudenToAbc(kuden))],
+  ])('uses %s', (_, isUsed) => {
+    expect(isUsed()).toBe(true)
+  })
+
+  it('has nothing that is not notation', () => {
+    const names = /^\[.*\]$/gm
+    expect(written.join('')).toBe(kuden.replace(names, '').replace(/\s/g, ''))
+  })
+
+  it('draws whole measures, without warnings', () => {
+    const [tune] = parseOnly(kudenToAbc(kuden, title, tempo)) as any[]
+    expect(tune.warnings).toBeUndefined()
+    expect(kudenToAbc(kuden)).toMatch(/\|\n?$/)
+    // One line of kuden is one measure, so that it is easy to follow.
+    const measures = kuden.split('\n').filter((line) => line && !line.startsWith('['))
+    expect(kudenToAbc(kuden).match(/\|/g)).toHaveLength(measures.length)
+  })
+
+  it('can be shared and saved', () => {
+    expect(songFromJson(songToJson(EXAMPLE_SONG))).toEqual({ song: EXAMPLE_SONG })
+  })
+})
