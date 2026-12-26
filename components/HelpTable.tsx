@@ -12,22 +12,30 @@ export type HelpTableItem = {
 interface HelpTableProps {
   title: string,
   dict: Array<HelpTableItem>
+  // One short row per note, to fit them all on a phone screen.
+  compact?: boolean
 }
 
 const HelpTable = (props: HelpTableProps) => {
-  const { title, dict } = props
+  const { dict, compact } = props
+  const size = compact ? '36px' : '100px'
 
   return (
-    <Box>
+    <Box
+      sx={compact ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' } : undefined}
+    >
       {dict.map((item: HelpTableItem) => (
-        <Box key={item.kuden}>
+        <Box
+          key={item.kuden}
+          sx={compact ? { display: 'flex', flexDirection: 'row-reverse', justifyContent: 'flex-end', alignItems: 'center', gap: 2 } : undefined}
+        >
           {item.kuden}
-          <Box sx={{ position: 'relative', width: '100px', height: '100px' }}>
+          <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
             <Image
               src={item.noteUrl}
               alt={item.noteAlt}
               fill
-              sizes="100px"
+              sizes={size}
               style={{ objectFit: 'contain' }}
             />
           </Box>
