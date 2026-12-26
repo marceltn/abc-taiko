@@ -8,8 +8,11 @@ interface AbcRenderProps {
 export default function AbcRender(props: AbcRenderProps) {
   const [abcEditor, setAbcEditor] = useState<null | AbcEditor>(null)
   useEffect(() => {
+    let unmounted = false
     const abcjsInit = async () => {
       const abcjs = await import("abcjs");
+      // The reader may have left the page while abcjs was loading.
+      if (unmounted) return
       const abc_editor = new abcjs.Editor("abc", { 
         canvas_id: "paper", 
         warnings_id:"warnings",
@@ -19,6 +22,9 @@ export default function AbcRender(props: AbcRenderProps) {
       setAbcEditor(abc_editor)
     };
     abcjsInit();
+    return () => {
+      unmounted = true
+    }
   }, []);
 
   useEffect(() => {
