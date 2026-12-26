@@ -1,8 +1,13 @@
+import { Dispatch, SetStateAction } from "react"
 import { TextField } from "@mui/material"
-import useStorage from "@/components/hooks/useStorage"
 
-const MusicTitleInput = () => {
-  const [musicTitle, setMusicTitle] = useStorage('music-title')
+interface MusicTitleInputProps {
+  musicTitle: string
+  setMusicTitle: Dispatch<SetStateAction<string>>
+}
+
+const MusicTitleInput = (props: MusicTitleInputProps) => {
+  const { musicTitle, setMusicTitle } = props
   return (
     <TextField
       id="title-field"
