@@ -6,22 +6,7 @@ import NextLink from 'next/link';
 import { Button, Container, Typography } from '@mui/material';
 import SharedScore from '@/components/SharedScore';
 import { songFromHash } from '@/components/song/shareLink';
-import type { SongProblem } from '@/components/song/song';
-
-const problems: Record<SongProblem, { heading: string; advice: string }> = {
-  broken: {
-    heading: 'This link is incomplete',
-    advice: 'Part of it was probably lost on the way. Ask for the link again, or copy all of it.',
-  },
-  newer: {
-    heading: 'This score needs a newer version of the page',
-    advice: 'Reload the page to update it.',
-  },
-  'too-long': {
-    heading: 'This score is too long to open',
-    advice: 'Ask for it in smaller parts.',
-  },
-};
+import useMessages from '@/components/i18n/useMessages';
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener('hashchange', onChange);
@@ -29,10 +14,11 @@ const subscribe = (onChange: () => void) => {
 };
 
 const Share: NextPage = () => {
+  const t = useMessages();
   // null while the server renders the page: only the browser knows the hash.
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => null);
   const result = useMemo(() => (hash === null ? null : songFromHash(hash)), [hash]);
-  const title = (result && 'song' in result && result.song.title.trim()) || 'Taiko score';
+  const title = (result && 'song' in result && result.song.title.trim()) || t.taikoScore;
 
   return (
     <Container maxWidth="lg" sx={{ my: 4 }}>
@@ -43,11 +29,11 @@ const Share: NextPage = () => {
       {result && 'problem' in result && (
         <>
           <Typography variant="h5" component="h1" gutterBottom>
-            {problems[result.problem].heading}
+            {t.linkProblems[result.problem].heading}
           </Typography>
-          <Typography sx={{ mb: 2 }}>{problems[result.problem].advice}</Typography>
+          <Typography sx={{ mb: 2 }}>{t.linkProblems[result.problem].advice}</Typography>
           <Button component={NextLink} href="/" variant="contained">
-            Write a score
+            {t.writeScore}
           </Button>
         </>
       )}

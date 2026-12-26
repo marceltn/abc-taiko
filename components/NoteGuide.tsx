@@ -4,10 +4,12 @@ import { Box, Button, Drawer, IconButton, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { Help } from './Help'
 import useExampleSong from './hooks/useExampleSong'
+import useMessages from './i18n/useMessages'
 
 // The help for screens too narrow to show it beside the score. It opens over
 // the page, so it takes no room from the score while it is closed.
 export default function NoteGuide() {
+  const t = useMessages()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   const { pathname } = useRouter()
@@ -15,8 +17,14 @@ export default function NoteGuide() {
 
   return (
     <Box sx={{ display: { md: 'none' } }}>
-      <Button color="inherit" variant="outlined" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        Note guide
+      <Button
+        color="inherit"
+        variant="outlined"
+        aria-label={t.noteGuide}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        {t.noteGuideShort}
       </Button>
       <Drawer
         anchor="bottom"
@@ -49,9 +57,9 @@ export default function NoteGuide() {
           }}
         >
           <Typography id="note-guide-title" variant="h6" component="h2">
-            Note guide
+            {t.noteGuide}
           </Typography>
-          <IconButton aria-label="Close note guide" onClick={close}>
+          <IconButton aria-label={t.closeNoteGuide} onClick={close}>
             <CloseIcon />
           </IconButton>
         </Box>
@@ -67,7 +75,7 @@ export default function NoteGuide() {
                 openExample()
               }}
             >
-              Open the example song
+              {t.openExample}
             </Button>
           )}
         </Box>

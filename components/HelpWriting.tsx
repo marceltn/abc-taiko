@@ -1,45 +1,43 @@
 import React from 'react'
 import { Box, Typography } from '@mui/material'
-
-const SECTIONS = `[Part A]
-don don doko don
-[Part B]
-kon kon kon kon`
+import useMessages from './i18n/useMessages'
 
 // What the kuden can say besides single notes.
 export default function HelpWriting() {
+  const t = useMessages()
+  const names = t.exampleSections
+  const sections = `[${names['Part A']}]\ndon don doko don\n[${t.partB}]\nkon kon kon kon`
+
   return (
     <Box sx={{ my: 2 }}>
       <Typography variant="h6" component="h3">
-        Sections
+        {t.sections}
       </Typography>
       <Typography variant="body2">
-        To name a part of the song, start a line with the name in brackets, or use Add section:
+        {t.sectionsHowTo}
       </Typography>
       <Box
         component="pre"
         sx={{ my: 1, p: 1, borderRadius: 1, bgcolor: 'action.hover', fontSize: 14, whiteSpace: 'pre-wrap' }}
       >
-        {SECTIONS}
+        {sections}
       </Box>
       <Typography variant="body2">
-        Any name works. It goes above the score, and the part starts on a new line. If the measure before it
-        is not full, rests fill it.
+        {t.sectionsResult}
       </Typography>
 
       <Typography variant="h6" component="h3" sx={{ mt: 2 }}>
-        Dots
+        {t.dots}
       </Typography>
       <Typography variant="body2">
-        A dot makes the note before it half as long again: Don. lasts one and a half beats.
+        {t.dotsHowTo}
       </Typography>
 
       <Typography variant="h6" component="h3" sx={{ mt: 2 }}>
-        More rests
+        {t.moreRests}
       </Typography>
       <Typography variant="body2">
-        x2, x3 and x4 are rests of 2, 3 and 4 beats. x and x1 are the same as m, x/ is the same as su, and
-        x// is the same as s.
+        {t.moreRestsHowTo}
       </Typography>
     </Box>
   )

@@ -10,10 +10,10 @@ import TaikoPad from '@/components/play/TaikoPad'
 import UseTakeButton from '@/components/play/UseTakeButton'
 import takeToKuden, { BEATS_PER_MEASURE, type StepsPerBeat } from '@/components/play/takeToKuden'
 import useTake, { type Take } from '@/components/play/useTake'
-
-const hits = (count: number) => `${count} ${count === 1 ? 'hit' : 'hits'}`
+import useMessages from '@/components/i18n/useMessages'
 
 const Play: NextPage = () => {
+  const t = useMessages()
   const [bpm, setBpm] = useState(80)
   const [stepsPerBeat, setStepsPerBeat] = useState<StepsPerBeat>(2)
   // Every take is kept, so undo and redo only move between them. 0 is no take.
@@ -50,23 +50,23 @@ const Play: NextPage = () => {
     start(bpm)
   }
 
-  let status = 'Four clicks, then play.'
-  if (isRecording) status = beat < 0 ? 'Get ready' : `Recording, ${hits(hitCount)}`
-  else if (wasEmpty) status = 'No hits after the four clicks. Try again.'
-  else if (result) status = 'Take ready. The score is below the drum.'
+  let status = t.beforeTake
+  if (isRecording) status = beat < 0 ? t.getReady : t.recording(hitCount)
+  else if (wasEmpty) status = t.emptyTake
+  else if (result) status = t.takeReady
 
   return (
     <Container maxWidth="sm" sx={{ touchAction: 'manipulation', pb: 4 }}>
       <Head>
-        <title>Play the taiko</title>
+        <title>{t.playTheTaiko}</title>
       </Head>
       <Box ref={controls} sx={{ pt: 1, scrollMarginTop: '64px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Typography id="tempo-label" variant="body2" sx={{ whiteSpace: 'nowrap', minWidth: 62 }}>
-            {bpm} bpm
+            {t.bpm(bpm)}
           </Typography>
           <Slider
-            aria-label="Tempo"
+            aria-label={t.tempo}
             value={bpm}
             min={40}
             max={180}
@@ -77,13 +77,13 @@ const Play: NextPage = () => {
           <ToggleButtonGroup
             exclusive
             size="small"
-            aria-label="Shortest note"
+            aria-label={t.shortestNote}
             value={stepsPerBeat}
             disabled={isRecording}
             onChange={(_, value: StepsPerBeat | null) => value && setStepsPerBeat(value)}
           >
-            <ToggleButton value={2} aria-label="Eighths">1/8</ToggleButton>
-            <ToggleButton value={4} aria-label="Sixteenths">1/16</ToggleButton>
+            <ToggleButton value={2} aria-label={t.eighths}>1/8</ToggleButton>
+            <ToggleButton value={4} aria-label={t.sixteenths}>1/16</ToggleButton>
           </ToggleButtonGroup>
         </Box>
 
@@ -94,7 +94,7 @@ const Play: NextPage = () => {
             onClick={isRecording ? stop : record}
             sx={{ minWidth: 88 }}
           >
-            {isRecording ? 'Stop' : 'Start'}
+            {isRecording ? t.stop : t.start}
           </Button>
           {/* For those who play with the sound off. */}
           <Box data-testid="beat" data-beat={beat ?? ''} aria-hidden sx={{ display: 'flex', gap: 1 }}>
@@ -123,17 +123,16 @@ const Play: NextPage = () => {
       {/* Stays in place but hidden while recording, so that nothing moves and
           no score is drawn under the player's hands. */}
       {result && (
-        <Box component="section" aria-label="Take" sx={{ mt: 2, visibility: isRecording ? 'hidden' : 'visible' }}>
+        <Box component="section" aria-label={t.take} sx={{ mt: 2, visibility: isRecording ? 'hidden' : 'visible' }}>
           {result.dropped > 0 && (
             <Alert severity="warning" sx={{ mb: 1 }}>
-              {hits(result.dropped)} left out for being too close to another one. Kuden cannot show both hands at once.
-              {stepsPerBeat === 2 && ' If they were fast notes, choose 1/16.'}
+              {t.droppedHits(result.dropped)}
+              {stepsPerBeat === 2 && ` ${t.tryFasterNotes}`}
             </Alert>
           )}
           {result.doubtful > 0 && (
             <Alert severity="info" sx={{ mb: 1 }}>
-              {hits(result.doubtful)} of {result.written} fell almost halfway between two places, so check the rhythm.
-              A slower tempo helps.
+              {t.doubtfulHits(result.doubtful, result.written)}
             </Alert>
           )}
           <Typography data-testid="take-kuden" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -142,7 +141,7 @@ const Play: NextPage = () => {
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 1 }}>
             <UseTakeButton kuden={result.kuden} bpm={take.bpm} />
             <Button variant="outlined" onClick={record}>
-              Play again
+              {t.playAgain}
             </Button>
           </Box>
           <AbcRender abc={abc} staffWidth={staffWidth} />
@@ -151,18 +150,18 @@ const Play: NextPage = () => {
       {takes.length > 0 && (
         <Box sx={{ display: 'flex', gap: 1, visibility: isRecording ? 'hidden' : 'visible' }}>
           <Button disabled={takeNumber === 0} onClick={() => setTakeNumber(takeNumber - 1)}>
-            Undo take
+            {t.undoTake}
           </Button>
           <Button disabled={takeNumber === takes.length} onClick={() => setTakeNumber(takeNumber + 1)}>
-            Redo take
+            {t.redoTake}
           </Button>
         </Box>
       )}
 
       <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-        Tap the drum to try it before you start. Bluetooth headphones delay the clicks, so play with the speaker or a cable.{' '}
+        {t.playAdvice}{' '}
         <Link component={NextLink} href="/">
-          Back to the editor
+          {t.backToEditor}
         </Link>
       </Typography>
     </Container>

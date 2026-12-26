@@ -1,9 +1,11 @@
-import type { Song } from './song'
+import type { Messages } from '../i18n/en'
+import { LANGUAGES, messagesIn } from '../i18n/language'
+import { isSameSong, type Song } from './song'
 
 // A song that uses everything the notation can do, one kind of thing in each
 // section. New notation must be added here and to the note guide: the tests fail
 // for a spelling that is missing. Required, so that a new field of a song must
-// be added too.
+// be added too. The names of the sections are translated in components/i18n/.
 export const EXAMPLE_SONG: Required<Song> = {
   title: 'Example song',
   tempo: 100,
@@ -45,3 +47,17 @@ doko doko dkdk don
 konnn
 don kon donn`,
 }
+
+// The notation is the same in every language. Only the names change.
+export const exampleSongIn = ({ exampleSong, exampleSections }: Messages): Required<Song> => {
+  const names: Record<string, string | undefined> = exampleSections
+  return {
+    ...EXAMPLE_SONG,
+    title: exampleSong,
+    kuden: EXAMPLE_SONG.kuden.replace(/^\[(.+)\]$/gm, (_, name) => `[${names[name] ?? name}]`),
+  }
+}
+
+// In any language: the person may have changed it after opening the example.
+export const isExampleSong = (song: Song): boolean =>
+  LANGUAGES.some(({ language }) => isSameSong(song, exampleSongIn(messagesIn(language))))

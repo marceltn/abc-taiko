@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import { Box, TextField } from '@mui/material'
+import useMessages from '../i18n/useMessages'
 
 interface KudenInputProps {
   kuden: string
@@ -13,6 +14,8 @@ interface KudenInputProps {
 // A long kuden scrolls inside the field. While it is being written, the field
 // stays on screen and the score moves below it.
 export default function KudenInput({ kuden, setKuden, onCursor, inputRef, boxRef }: KudenInputProps) {
+  const t = useMessages()
+
   // Not onSelect: React fires it only after a click or a key, and the cursor
   // also moves in other ways, such as from the keyboard of a phone.
   useEffect(() => {
@@ -47,7 +50,7 @@ export default function KudenInput({ kuden, setKuden, onCursor, inputRef, boxRef
     >
       <TextField
         id="kuden-input"
-        label="Kuden"
+        label={t.kuden}
         multiline
         fullWidth
         value={kuden}

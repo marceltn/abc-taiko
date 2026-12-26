@@ -2,6 +2,7 @@ import React from 'react'
 import { Alert, Button } from '@mui/material'
 import { songsWithoutBackup, type Library } from '../song/library'
 import saveBackup from './saveBackup'
+import useMessages from '../i18n/useMessages'
 
 interface BackupNoticeProps {
   library: Library
@@ -9,13 +10,14 @@ interface BackupNoticeProps {
 
 // Says when songs exist only in this browser, which can erase them.
 export default function BackupNotice({ library }: BackupNoticeProps) {
+  const t = useMessages()
   if (library.saveFailed) {
     return (
       <Alert severity="error" sx={{ mt: 1 }}>
-        The browser could not save your last change. Save a backup now, before you close this page.
+        {t.saveFailed}
         <br />
         <Button color="inherit" size="small" onClick={saveBackup}>
-          Save backup
+          {t.saveBackup}
         </Button>
       </Alert>
     )
@@ -29,11 +31,11 @@ export default function BackupNotice({ library }: BackupNoticeProps) {
       sx={{ mt: 1 }}
       action={
         <Button color="inherit" size="small" onClick={saveBackup}>
-          Save backup
+          {t.saveBackup}
         </Button>
       }
     >
-      {count === 1 ? '1 song is only in this browser' : `${count} songs are only in this browser`}
+      {t.onlyInThisBrowser(count)}
     </Alert>
   )
 }

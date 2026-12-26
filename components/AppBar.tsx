@@ -8,9 +8,11 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import NoteGuide from './NoteGuide';
 import SettingsButton from './SettingsButton';
+import useMessages from './i18n/useMessages';
 
 export default function AppBar() {
   const { pathname } = useRouter();
+  const t = useMessages();
   return (
     // Stays on screen on phones, to keep the note guide in reach of a long kuden.
     <Box sx={{ flexGrow: 1, position: { xs: 'sticky', md: 'static' }, top: 0, zIndex: 'appBar' }}>
@@ -22,7 +24,7 @@ export default function AppBar() {
           </Typography>
           {pathname !== '/play' && (
             <Button component={NextLink} href="/play" color="inherit" variant="outlined">
-              Play
+              {t.play}
             </Button>
           )}
           <NoteGuide />

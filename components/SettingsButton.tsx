@@ -3,48 +3,58 @@ import { IconButton, ListItemIcon, ListSubheader, Menu, MenuItem } from '@mui/ma
 import { useColorScheme } from '@mui/material/styles'
 import CheckIcon from '@mui/icons-material/Check'
 import SettingsIcon from '@mui/icons-material/Settings'
+import { chooseLanguage, LANGUAGES } from './i18n/language'
+import useMessages, { useLanguage } from './i18n/useMessages'
 
-const modes = [
-  { mode: 'light', label: 'Light' },
-  { mode: 'dark', label: 'Dark' },
-  { mode: 'system', label: 'Same as device' },
-] as const
+const modes = ['light', 'dark', 'system'] as const
 
 export default function SettingsButton() {
+  const t = useMessages()
+  const language = useLanguage()
   const [button, setButton] = useState<HTMLElement | null>(null)
-  const { mode: current, setMode } = useColorScheme()
+  const { mode, setMode } = useColorScheme()
   const close = () => setButton(null)
+
+  const title = (text: string) => (
+    <ListSubheader role="presentation" sx={{ bgcolor: 'transparent', lineHeight: '36px' }}>
+      {text}
+    </ListSubheader>
+  )
+  const option = (key: string, name: string, isCurrent: boolean, choose: () => void, lang?: string) => (
+    <MenuItem
+      key={key}
+      lang={lang}
+      role="menuitemradio"
+      aria-checked={isCurrent}
+      selected={isCurrent}
+      onClick={() => {
+        choose()
+        close()
+      }}
+    >
+      <ListItemIcon>{isCurrent && <CheckIcon fontSize="small" />}</ListItemIcon>
+      {name}
+    </MenuItem>
+  )
 
   return (
     <>
       <IconButton
         color="inherit"
         edge="end"
-        aria-label="Settings"
+        aria-label={t.settings}
         aria-haspopup="menu"
         onClick={(ev) => setButton(ev.currentTarget)}
       >
         <SettingsIcon />
       </IconButton>
       <Menu anchorEl={button} open={!!button} onClose={close}>
-        <ListSubheader role="presentation" sx={{ bgcolor: 'transparent', lineHeight: '36px' }}>
-          Appearance
-        </ListSubheader>
-        {modes.map(({ mode, label }) => (
-          <MenuItem
-            key={mode}
-            role="menuitemradio"
-            aria-checked={mode === current}
-            selected={mode === current}
-            onClick={() => {
-              setMode(mode)
-              close()
-            }}
-          >
-            <ListItemIcon>{mode === current && <CheckIcon fontSize="small" />}</ListItemIcon>
-            {label}
-          </MenuItem>
-        ))}
+        {title(t.language)}
+        {LANGUAGES.map((each) =>
+          option(each.language, each.name, each.language === language, () => chooseLanguage(each.language), each.language)
+        )}
+        {title(t.appearance)}
+        {modes.map((each) => option(each, t.colorModes[each], each === mode, () => setMode(each)))}
       </Menu>
     </>
   )
