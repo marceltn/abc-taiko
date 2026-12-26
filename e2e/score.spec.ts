@@ -1,0 +1,70 @@
+import { test, expect } from './fixtures'
+
+test('draws the score while the kuden is typed', async ({ taiko }) => {
+  await taiko.kuden.pressSequentially('don kon')
+  await taiko.expectScore('c A')
+
+  await taiko.kuden.pressSequentially(' can ran')
+  await taiko.expectScore('c A xc xA |')
+
+  await expect(taiko.kuden).toHaveValue('don kon can ran')
+  await expect(taiko.score).toBeVisible()
+  await expect(taiko.page.locator('#warnings')).toHaveText('No errors')
+})
+
+test('draws eighths, sixteenths and rests', async ({ taiko }) => {
+  await taiko.kuden.fill('do ko su ca d k d k m')
+  await taiko.expectScore('c A z xc c A c A z |')
+})
+
+test('keeps the bar line when a note crosses the measure', async ({ taiko }) => {
+  // The fourth note is split in two, one half on each side of the bar line.
+  await taiko.kuden.fill('don don don do don kon')
+  await taiko.expectScore('c c c c c | c A')
+})
+
+test('starts a new staff after four measures', async ({ taiko }) => {
+  const staffs = taiko.score.locator('.abcjs-top-line')
+
+  await taiko.kuden.fill('don kon don kon '.repeat(4))
+  await taiko.expectScore(Array(4).fill('c A c A |').join(' '))
+  await expect(staffs).toHaveCount(1)
+
+  await taiko.kuden.fill('don kon don kon '.repeat(5))
+  await taiko.expectScore(Array(5).fill('c A c A |').join(' '))
+  await expect(staffs).toHaveCount(2)
+})
+
+test('replaces the score when the kuden changes and empties it when cleared', async ({ taiko }) => {
+  await taiko.kuden.fill('don don don')
+  await taiko.expectScore('c c c')
+
+  await taiko.kuden.fill('kon')
+  await taiko.expectScore('A')
+
+  await taiko.kuden.clear()
+  await taiko.expectScore('')
+  await expect(taiko.score).toHaveCount(1)
+})
+
+test('ignores text that is not kuden', async ({ taiko }) => {
+  await taiko.kuden.fill('hey <b>!</b> % 123\ndon')
+  await taiko.expectScore('c')
+})
+
+test('shows the title above the notes', async ({ taiko }) => {
+  const drawnTitle = taiko.score.locator('[data-name="title"]')
+
+  await taiko.kuden.fill('don')
+  await taiko.title.pressSequentially('Matsuri 祭り')
+  await expect(drawnTitle).toHaveText('Matsuri 祭り')
+  await expect(drawnTitle).toBeVisible()
+  await taiko.expectScore('c')
+
+  const titleBox = (await drawnTitle.boundingBox())!
+  const noteBox = (await taiko.score.locator('[data-name="note"]').boundingBox())!
+  expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(noteBox.y)
+
+  await taiko.title.clear()
+  await expect(drawnTitle).toHaveCount(0)
+})
