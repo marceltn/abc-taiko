@@ -23,6 +23,17 @@ test('draws every length, from donnn to d/4', async ({ taiko }) => {
   await expect(taiko.page.locator('#warnings')).toHaveText('No errors')
 })
 
+test('draws half and whole rim hits apart from quarter ones', async ({ taiko }) => {
+  await taiko.kuden.fill('cannn cann can can rannn rann ran ran')
+  await taiko.expectScore('<>c | <>c xc xc | <>A | <>A xA xA |')
+
+  // Half and whole notes share the head, so only the half one has a stem.
+  const stems = await taiko.score
+    .locator('[data-name="note"]')
+    .evaluateAll((notes) => notes.map((note) => note.querySelector('.abcjs-stem') !== null))
+  expect(stems).toEqual([false, true, true, true, false, true, true, true])
+})
+
 test('keeps the bar line when a note crosses the measure', async ({ taiko }) => {
   // The fourth note is split in two, one half on each side of the bar line.
   await taiko.kuden.fill('don don don do don kon')
