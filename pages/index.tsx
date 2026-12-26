@@ -14,7 +14,8 @@ import MusicTitleInput from '@/components/inputs/MusicTitleInput';
 
 const Home: NextPage = () => {
   const [kuden, setKuden] = useStorage('kuden')
-  const [original, abc] = useKudenTranslate(kuden)
+  const [musicTitle, setMusicTitle] = useStorage('music-title')
+  const [original, abc] = useKudenTranslate(kuden, musicTitle)
 
   return (
     <Container maxWidth="lg">
@@ -29,7 +30,10 @@ const Home: NextPage = () => {
       >
         <Grid container spacing={2} sx={{ width: '100%' }}>
           <Grid size={12}>
-            <MusicTitleInput />
+            <MusicTitleInput
+              musicTitle={musicTitle}
+              setMusicTitle={setMusicTitle}
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 10 }}>
             <KudenInput

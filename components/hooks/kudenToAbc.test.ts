@@ -99,4 +99,25 @@ describe('kudenToAbc', () => {
     expect(closed).toEqual(closed.map(() => 4))
     expect(measures[measures.length - 1]).toBeLessThan(4)
   })
+
+  describe('title', () => {
+    const drawnTitle = (title: string) => {
+      const [tune] = parseOnly(kudenToAbc('don', title)) as any[]
+      expect(tune.warnings).toBeUndefined()
+      return tune.metaText.title
+    }
+
+    it('reaches the score', () => {
+      expect(drawnTitle(' Matsuri 祭り ')).toBe('Matsuri 祭り')
+    })
+
+    it('leaves the header unchanged when empty or blank', () => {
+      expect(kudenToAbc('don', '')).toBe(HEADER + 'c')
+      expect(kudenToAbc('don', '   ')).toBe(HEADER + 'c')
+    })
+
+    it('is not cut at a percent sign', () => {
+      expect(drawnTitle('100% Taiko')).toBe('100％ Taiko')
+    })
+  })
 })
