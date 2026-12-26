@@ -43,9 +43,6 @@ const openLink = async (page: Page, baseURL: string, shared = song) => {
   return new TaikoPage(page)
 }
 
-const savedKuden = (page: Page) =>
-  page.evaluate(() => window.localStorage.getItem('@abc-taiko/kuden'))
-
 test('whoever opens the link sees the same score as the sender', async ({ page, taiko, browser, baseURL }) => {
   await fakeShareSheet(page)
   await taiko.reload()
@@ -124,34 +121,29 @@ test('says when a score is too long for a link', async ({ page, taiko }) => {
 test('opening a link leaves the saved score alone', async ({ page, taiko, baseURL }) => {
   await taiko.kuden.fill('kon kon')
   await openLink(page, baseURL!)
-  expect(await savedKuden(page)).toBe('kon kon')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Shared score' })).toBeVisible()
   await taiko.open()
   await expect(taiko.kuden).toHaveValue('kon kon')
 })
 
-test('asks before a copy replaces the saved score', async ({ page, taiko, baseURL }) => {
+test('a copy is added to the songs of the reader, once, and replaces nothing', async ({ page, taiko, baseURL }) => {
+  await taiko.title.fill('Mine')
   await taiko.kuden.fill('kon kon')
-  await openLink(page, baseURL!)
 
-  await page.getByRole('button', { name: 'Edit a copy' }).click()
-  const question = page.getByRole('dialog', { name: 'Replace your score?' })
-  await question.getByRole('button', { name: 'Cancel' }).click()
-  await expect(question).toBeHidden()
-  expect(await savedKuden(page)).toBe('kon kon')
-
-  await page.getByRole('button', { name: 'Edit a copy' }).click()
-  await question.getByRole('button', { name: 'Open mine' }).click()
-  await expect(taiko.kuden).toHaveValue('kon kon')
-
-  await openLink(page, baseURL!)
-  await page.getByRole('button', { name: 'Edit a copy' }).click()
-  await question.getByRole('button', { name: 'Replace mine' }).click()
-  await expect(taiko.kuden).toHaveValue(song.kuden)
-  await expect(taiko.title).toHaveValue(song.title)
+  for (let i = 0; i < 2; i++) {
+    await openLink(page, baseURL!)
+    await page.getByRole('button', { name: 'Edit a copy' }).click()
+    await expect(taiko.kuden).toHaveValue(song.kuden)
+    await expect(taiko.title).toHaveValue(song.title)
+  }
   await taiko.reload()
   await expect(taiko.kuden).toHaveValue(song.kuden)
+
+  await page.getByRole('button', { name: 'Songs' }).click()
+  await expect(page.getByRole('list', { name: 'Songs' }).getByRole('listitem')).toHaveCount(2)
+  await page.getByRole('button', { name: /^Mine/ }).click()
+  await expect(taiko.kuden).toHaveValue('kon kon')
 })
 
 test('edits a copy at once when nothing is saved', async ({ page, baseURL }) => {

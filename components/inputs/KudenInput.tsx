@@ -1,9 +1,9 @@
-import React, { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import { TextField, Typography } from '@mui/material'
 
 interface KudenInputProps {
   kuden: String
-  setKuden: Dispatch<SetStateAction<string>>
+  setKuden: (value: string) => void
 }
 
 const KudenInput = (props: KudenInputProps) => {
