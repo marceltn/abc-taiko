@@ -1,9 +1,24 @@
 const beatsPerMeasure = 4
 const measuresTotalPerLine = 4
 
-interface KudenEvent {
+interface Sound {
   symbol: string
   beats: number
+}
+
+// Where the text of a hit or rest is, from its first character to just after
+// its last.
+interface KudenEvent extends Sound {
+  from: number
+  to: number
+}
+
+// Ties a hit or rest in the kuden to what was written for it in the abc.
+export interface NotePlace {
+  from: number
+  to: number
+  abcFrom: number
+  abcTo: number
 }
 
 const REST = 'z'
@@ -17,7 +32,7 @@ const hits = [
   { letter: 'r', vowel: 'a', symbol: '!style=x!A' },
 ]
 
-const dictionary: Record<string, KudenEvent> = {
+const dictionary: Record<string, Sound> = {
   'x//': { symbol: REST, beats: 0.25 },
   s: { symbol: REST, beats: 0.25 },
   'x/': { symbol: REST, beats: 0.5 },
@@ -50,12 +65,30 @@ const tokenRegex = new RegExp(`(${tokens.join('|')})`)
 export const parseKuden = (kuden: string): KudenEvent[] => {
   const events: KudenEvent[] = []
 
-  for (const part of kuden.replace(/ /g, '').toLowerCase().split(tokenRegex)) {
+  // Spaces may be anywhere, even inside a syllable. places has the position in
+  // the kuden of each character that is left.
+  let text = ''
+  const places: number[] = []
+  for (let i = 0; i < kuden.length; i++) {
+    if (kuden[i] === ' ') continue
+    const lower = kuden[i].toLowerCase()
+    text += lower
+    for (let j = 0; j < lower.length; j++) places.push(i)
+  }
+
+  let position = 0
+  for (const part of text.split(tokenRegex)) {
     const token = part.trim()
     const previous = events[events.length - 1]
+    const start = position
+    position += part.length
 
-    if (token === '.' && previous) previous.beats *= 1.5
-    else if (dictionary.hasOwnProperty(token)) events.push({ ...dictionary[token] })
+    if (token === '.' && previous) {
+      previous.beats *= 1.5
+      previous.to = places[start + part.indexOf('.')] + 1
+    } else if (dictionary.hasOwnProperty(token)) {
+      events.push({ ...dictionary[token], from: places[start], to: places[position - 1] + 1 })
+    }
   }
   return events
 }
@@ -97,21 +130,29 @@ const formatLength = (beats: number): string => {
   return denominator === 1 ? `${numerator}` : `${numerator}/${denominator}`
 }
 
-const buildHeader = (title: string): string => {
+const buildHeader = (title: string, tempo?: number): string => {
   // '%' starts a comment in abc and would cut the title, so use the full-width sign.
   // A line break would let the rest of the title be read as abc of its own.
   const safeTitle = title.replace(/[\x00-\x1f\x7f\u2028\u2029]+/g, ' ').trim().replace(/%/g, '％')
   const titleField = safeTitle ? `T: ${safeTitle}\n` : ''
-  return `X:1\n${titleField}M: 4/4\nL: 1/4\nK: stafflines=1\n`
+  const tempoField = tempo ? `Q: 1/4=${tempo}\n` : ''
+  return `X:1\n${titleField}M: 4/4\nL: 1/4\n${tempoField}K: stafflines=1\n`
 }
 
-export default function kudenToAbc(kuden: string, title = ''): string {
-  let abc = buildHeader(title)
+export interface Translation {
+  abc: string
+  notes: NotePlace[]
+}
+
+export function translateKuden(kuden: string, title = '', tempo?: number): Translation {
+  let abc = buildHeader(title, tempo)
+  const notes: NotePlace[] = []
   let beatsInMeasure = 0
   let measuresInLine = 0
 
-  for (const { symbol, beats } of parseKuden(kuden)) {
+  for (const { symbol, beats, from, to } of parseKuden(kuden)) {
     let remaining = beats
+    const abcFrom = abc.length
 
     // A note that does not fit in the measure continues after the bar line,
     // tied, so that it is still a single hit. Rests need no tie.
@@ -136,6 +177,11 @@ export default function kudenToAbc(kuden: string, title = ''): string {
         measuresInLine = 0
       }
     }
+    notes.push({ from, to, abcFrom, abcTo: abc.length })
   }
-  return abc
+  return { abc, notes }
+}
+
+export default function kudenToAbc(kuden: string, title = '', tempo?: number): string {
+  return translateKuden(kuden, title, tempo).abc
 }

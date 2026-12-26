@@ -125,6 +125,38 @@ describe('loading a backup', () => {
   })
 })
 
+describe('the tempo', () => {
+  const song = { title: 'Matsuri', kuden: 'don', tempo: 90 }
+
+  test('is kept in the storage, in a copy and in a backup', () => {
+    const lib = load()
+    lib.addSong(song)
+    lib.duplicateSong(lib.readLibrary().songs[0])
+    const { songs } = load().readLibrary()
+    expect(songs.map(({ tempo }) => tempo)).toEqual([90, 90])
+    expect(songsFromBackup(songsToBackup(songs))).toEqual({ songs, unreadable: 0 })
+  })
+
+  test('can be removed', () => {
+    const lib = load()
+    lib.addSong(song)
+    lib.updateCurrentSong({ tempo: undefined })
+    expect(load().readLibrary().songs[0]).not.toHaveProperty('tempo')
+  })
+
+  test('makes two songs different', () => {
+    const lib = load()
+    lib.addSong(song)
+    lib.addSong({ ...song, tempo: 120 })
+    lib.addSong(song)
+    expect(contents(lib)).toHaveLength(2)
+    const { id } = lib.readLibrary().songs.find(({ tempo }) => tempo === 90)!
+    const file = [{ ...song, id, tempo: 60, updated: 1 }]
+    expect(lib.mergeSongs(file)).toEqual({ added: 0, keptBoth: 1, alreadyHere: 0 })
+    expect(lib.mergeSongs(file)).toEqual({ added: 0, keptBoth: 0, alreadyHere: 1 })
+  })
+})
+
 describe('the backup file', () => {
   const songs = [incoming('a', '祭り "1"', 'don\ncan', 5), incoming('b', '', 'kon', 7)]
 

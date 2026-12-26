@@ -4,6 +4,8 @@
 export interface Song {
   title: string
   kuden: string
+  // Quarter notes per minute. Missing when the writer did not set one.
+  tempo?: number
 }
 
 const VERSION = 1
@@ -11,6 +13,7 @@ const VERSION = 1
 // Far beyond a real song, and still quick to draw on a phone.
 export const MAX_KUDEN_LENGTH = 30_000
 export const MAX_TITLE_LENGTH = 300
+export const MAX_TEMPO = 999
 
 export type SongProblem = 'broken' | 'newer' | 'too-long'
 export type SongResult = { song: Song } | { problem: SongProblem }
@@ -18,7 +21,19 @@ export type SongResult = { song: Song } | { problem: SongProblem }
 export const isTooLong = ({ title, kuden }: Song): boolean =>
   title.length > MAX_TITLE_LENGTH || kuden.length > MAX_KUDEN_LENGTH
 
-export const songToData = ({ title, kuden }: Song) => ({ v: VERSION, title, kuden })
+const isTempo = (tempo: unknown): tempo is number =>
+  Number.isInteger(tempo) && (tempo as number) >= 1 && (tempo as number) <= MAX_TEMPO
+
+export const isSameSong = (a: Song, b: Song): boolean =>
+  a.title === b.title && a.kuden === b.kuden && a.tempo === b.tempo
+
+// Without a tempo, the data is the same as before the tempo existed.
+export const songToData = ({ title, kuden, tempo }: Song) => ({
+  v: VERSION,
+  title,
+  kuden,
+  ...(tempo !== undefined && { tempo }),
+})
 
 export const songToJson = (song: Song): string => JSON.stringify(songToData(song))
 
@@ -28,9 +43,10 @@ export const songFromData = (data: any): { song: Song } | { problem: 'broken' | 
   if (typeof data?.v !== 'number') return { problem: 'broken' }
   if (data.v > VERSION) return { problem: 'newer' }
 
-  const { title = '', kuden } = data
+  const { title = '', kuden, tempo } = data
   if (typeof title !== 'string' || typeof kuden !== 'string') return { problem: 'broken' }
-  return { song: { title, kuden } }
+  // A wrong tempo is left out: it is no reason to lose the notes.
+  return { song: { title, kuden, ...(isTempo(tempo) && { tempo }) } }
 }
 
 export const songFromJson = (json: string): SongResult => {

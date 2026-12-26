@@ -1,4 +1,4 @@
-import { songFromData, songToData, type Song } from './song'
+import { isSameSong, songFromData, songToData, type Song } from './song'
 
 // The songs kept in this browser. Each one has its own storage key, so that two
 // tabs writing different songs never overwrite each other.
@@ -185,7 +185,7 @@ const openNewSong = (song: Song) => {
 
 // Adds a song and opens it. The same song is not added twice.
 export const addSong = (song: Song) => {
-  const same = readLibrary().songs.find(({ title, kuden }) => title === song.title && kuden === song.kuden)
+  const same = readLibrary().songs.find((each) => isSameSong(each, song))
   if (same) openSong(same.id)
   else openNewSong(song)
 }
@@ -202,8 +202,8 @@ export const updateCurrentSong = (changes: Partial<Song>) => {
   else openNewSong({ title: '', kuden: '', ...changes })
 }
 
-export const duplicateSong = ({ title, kuden }: Song) =>
-  saveSong({ id: newId(), title: title.trim() && `${title} (copy)`, kuden, updated: Date.now() })
+export const duplicateSong = (song: Song) =>
+  saveSong({ ...song, id: newId(), title: song.title.trim() && `${song.title} (copy)`, updated: Date.now() })
 
 export const deleteSong = (id: string) => {
   const { songs, currentId } = readLibrary()
@@ -245,13 +245,12 @@ export const mergeSongs = (incoming: LibrarySong[]): MergeResult | null => {
   const before = readLibrary()
   const result: MergeResult = { added: 0, keptBoth: 0, alreadyHere: 0 }
   const toAdd: LibrarySong[] = []
-  const has = (title: string, kuden: string) =>
-    before.songs.some((song) => song.title === title && song.kuden === kuden)
+  const has = (song: Song) => before.songs.some((each) => isSameSong(each, song))
 
   for (const song of incoming) {
     const isTaken = isStored(song.id) || [...before.songs, ...toAdd].some(({ id }) => id === song.id)
     const backupTitle = `${song.title.trim() || 'Untitled'} (backup)`
-    if (has(song.title, song.kuden) || (isTaken && has(backupTitle, song.kuden))) {
+    if (has(song) || (isTaken && has({ ...song, title: backupTitle }))) {
       result.alreadyHere++
     } else if (isTaken) {
       toAdd.push({ ...song, id: newId(), title: backupTitle })

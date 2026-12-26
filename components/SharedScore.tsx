@@ -15,7 +15,7 @@ interface SharedScoreProps {
 // if they ask to edit a copy, and never replaces one of them.
 export default function SharedScore({ song }: SharedScoreProps) {
   const router = useRouter()
-  const [, abc] = useKudenTranslate(song.kuden, song.title)
+  const { abc } = useKudenTranslate(song.kuden, song.title, song.tempo)
 
   const editCopy = () => {
     addSong(song)

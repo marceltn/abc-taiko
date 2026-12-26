@@ -1,11 +1,6 @@
-import { useEffect, useState } from 'react';
-import kudenToAbc from './kudenToAbc'
+import { useMemo } from 'react'
+import { translateKuden } from './kudenToAbc'
 
-export default function useKudenTranslate (kuden: string, title = '') {
-  const [abc, setAbc] = useState('')
-  
-  useEffect(() => {
-    setAbc(kudenToAbc(kuden, title))
-  }, [kuden, title])
-  return [kuden, abc]
+export default function useKudenTranslate(kuden: string, title = '', tempo?: number) {
+  return useMemo(() => translateKuden(kuden, title, tempo), [kuden, title, tempo])
 }
