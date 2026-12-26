@@ -1,4 +1,3 @@
-const regexInitChar = /(don|kon|can|ran|do|ko|ca|ra|d|k|c|r|su|s|x[1-4]|x\/\/|x\/|x|m)/
 const beatsPerMeasure = 4
 const measuresTotalPerLine = 4
 
@@ -9,19 +8,16 @@ interface KudenEvent {
 
 const REST = 'z'
 
+// The spelling of a hit sets its length: donnn, donn, don, do, d, d/2 and d/4
+// go from a whole note to a sixty-fourth, each half as long as the one before.
+const hits = [
+  { letter: 'd', vowel: 'o', symbol: 'c' },
+  { letter: 'k', vowel: 'o', symbol: 'A' },
+  { letter: 'c', vowel: 'a', symbol: '!style=x!c' },
+  { letter: 'r', vowel: 'a', symbol: '!style=x!A' },
+]
+
 const dictionary: Record<string, KudenEvent> = {
-  don: { symbol: 'c', beats: 1 },
-  kon: { symbol: 'A', beats: 1 },
-  can: { symbol: '!style=x!c', beats: 1 },
-  ran: { symbol: '!style=x!A', beats: 1 },
-  do: { symbol: 'c', beats: 0.5 },
-  ko: { symbol: 'A', beats: 0.5 },
-  ca: { symbol: '!style=x!c', beats: 0.5 },
-  ra: { symbol: '!style=x!A', beats: 0.5 },
-  d: { symbol: 'c', beats: 0.25 },
-  k: { symbol: 'A', beats: 0.25 },
-  c: { symbol: '!style=x!c', beats: 0.25 },
-  r: { symbol: '!style=x!A', beats: 0.25 },
   'x//': { symbol: REST, beats: 0.25 },
   s: { symbol: REST, beats: 0.25 },
   'x/': { symbol: REST, beats: 0.5 },
@@ -34,25 +30,32 @@ const dictionary: Record<string, KudenEvent> = {
   m: { symbol: REST, beats: 1 },
 }
 
-// A dot works like ">" in abc: it lengthens the note before it by half and
-// halves the note after it. The lengths are resolved here, instead of leaving
-// ">" to abcjs, so that the beat count matches what is drawn.
+for (const { letter, vowel, symbol } of hits) {
+  const syllable = letter + vowel
+  dictionary[`${syllable}nnn`] = { symbol, beats: 4 }
+  dictionary[`${syllable}nn`] = { symbol, beats: 2 }
+  dictionary[`${syllable}n`] = { symbol, beats: 1 }
+  dictionary[syllable] = { symbol, beats: 0.5 }
+  dictionary[letter] = { symbol, beats: 0.25 }
+  dictionary[`${letter}/2`] = { symbol, beats: 0.125 }
+  dictionary[`${letter}/4`] = { symbol, beats: 0.0625 }
+}
+
+// Longest spelling first, so that "donn" is not read as "don" or "do".
+const tokens = Object.keys(dictionary).sort((a, b) => b.length - a.length)
+const tokenRegex = new RegExp(`(${tokens.join('|')})`)
+
+// A dot makes the note before it half as long again. The note after it keeps
+// the length of its own spelling.
 const parseKuden = (kuden: string): KudenEvent[] => {
   const events: KudenEvent[] = []
-  let halveNext = false
 
-  for (const part of kuden.replace(/ /g, '').toLowerCase().split(regexInitChar)) {
+  for (const part of kuden.replace(/ /g, '').toLowerCase().split(tokenRegex)) {
     const token = part.trim()
     const previous = events[events.length - 1]
 
-    if (token === '.' && previous) {
-      previous.beats *= 1.5
-      halveNext = true
-    } else if (dictionary.hasOwnProperty(token)) {
-      const { symbol, beats } = dictionary[token]
-      events.push({ symbol, beats: halveNext ? beats / 2 : beats })
-      halveNext = false
-    }
+    if (token === '.' && previous) previous.beats *= 1.5
+    else if (dictionary.hasOwnProperty(token)) events.push({ ...dictionary[token] })
   }
   return events
 }

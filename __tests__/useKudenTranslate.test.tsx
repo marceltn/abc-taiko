@@ -56,7 +56,7 @@ describe('useKudenTranslate', () => {
   })
 
   it('translates a dot into a dotted rhythm', () => {
-    expect(translate('do.ko')).toBe('c3/4A//')
+    expect(translate('do.k')).toBe('c3/4A//')
   })
 
   it('closes a measure after four beats', () => {

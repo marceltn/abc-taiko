@@ -21,8 +21,8 @@ const HelpTable = (props: HelpTableProps) => {
     <Box>
       {dict.map((item: HelpTableItem) => (
         <Box key={item.kuden}>
+          {item.kuden}
           <Box sx={{ position: 'relative', width: '100px', height: '100px' }}>
-            {item.kuden}
             <Image
               src={item.noteUrl}
               alt={item.noteAlt}

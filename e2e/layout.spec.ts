@@ -56,7 +56,7 @@ test('shows the help beside the score only on wide screens', async ({ taiko, pag
   await taiko.kuden.fill('don')
   await taiko.expectScore('c')
   const images = page.getByRole('img', { name: /^music notation/, includeHidden: true })
-  await expect(images).toHaveCount(6)
+  await expect(images).toHaveCount(10)
 
   for (const image of await images.all()) {
     if (isMobile) {

@@ -17,6 +17,12 @@ test('draws eighths, sixteenths and rests', async ({ taiko }) => {
   await taiko.expectScore('c A z xc c A c A z |')
 })
 
+test('draws every length, from donnn to d/4', async ({ taiko }) => {
+  await taiko.kuden.fill('Donnn Konn Can Ra D K/2 C/4 R/4 Do')
+  await taiko.expectScore('c | A xc xA c A xc xA | c')
+  await expect(taiko.page.locator('#warnings')).toHaveText('No errors')
+})
+
 test('keeps the bar line when a note crosses the measure', async ({ taiko }) => {
   // The fourth note is split in two, one half on each side of the bar line.
   await taiko.kuden.fill('don don don do don kon')
