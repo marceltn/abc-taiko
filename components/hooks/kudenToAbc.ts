@@ -47,7 +47,7 @@ const tokenRegex = new RegExp(`(${tokens.join('|')})`)
 
 // A dot makes the note before it half as long again. The note after it keeps
 // the length of its own spelling.
-const parseKuden = (kuden: string): KudenEvent[] => {
+export const parseKuden = (kuden: string): KudenEvent[] => {
   const events: KudenEvent[] = []
 
   for (const part of kuden.replace(/ /g, '').toLowerCase().split(tokenRegex)) {
