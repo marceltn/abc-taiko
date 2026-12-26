@@ -1,5 +1,4 @@
-// The one format for a whole song, for links today and files or a library
-// later. New fields can be added freely: they must be optional when read, so
+// The one format for a whole song, for links, the library and backup files. New fields can be added freely: they must be optional when read, so
 // that old songs keep opening. Raise the version only for a change that would
 // make older code show the song wrongly.
 export interface Song {
@@ -19,24 +18,29 @@ export type SongResult = { song: Song } | { problem: SongProblem }
 export const isTooLong = ({ title, kuden }: Song): boolean =>
   title.length > MAX_TITLE_LENGTH || kuden.length > MAX_KUDEN_LENGTH
 
-export const songToJson = ({ title, kuden }: Song): string =>
-  JSON.stringify({ v: VERSION, title, kuden })
+export const songToData = ({ title, kuden }: Song) => ({ v: VERSION, title, kuden })
 
-// The text can come from anyone, so nothing in it is trusted.
+export const songToJson = (song: Song): string => JSON.stringify(songToData(song))
+
+// The data can come from anyone, so nothing in it is trusted. The length is
+// left to the caller: a song already on the device must open whatever its size.
+export const songFromData = (data: any): { song: Song } | { problem: 'broken' | 'newer' } => {
+  if (typeof data?.v !== 'number') return { problem: 'broken' }
+  if (data.v > VERSION) return { problem: 'newer' }
+
+  const { title = '', kuden } = data
+  if (typeof title !== 'string' || typeof kuden !== 'string') return { problem: 'broken' }
+  return { song: { title, kuden } }
+}
+
 export const songFromJson = (json: string): SongResult => {
-  let data: any
+  let data: unknown
   try {
     data = JSON.parse(json)
   } catch {
     return { problem: 'broken' }
   }
 
-  if (typeof data?.v !== 'number') return { problem: 'broken' }
-  if (data.v > VERSION) return { problem: 'newer' }
-
-  const { title = '', kuden } = data
-  if (typeof title !== 'string' || typeof kuden !== 'string') return { problem: 'broken' }
-
-  const song = { title, kuden }
-  return isTooLong(song) ? { problem: 'too-long' } : { song }
+  const result = songFromData(data)
+  return 'song' in result && isTooLong(result.song) ? { problem: 'too-long' } : result
 }

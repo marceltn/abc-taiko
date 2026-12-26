@@ -1,9 +1,8 @@
-import { Dispatch, SetStateAction } from "react"
 import { TextField } from "@mui/material"
 
 interface MusicTitleInputProps {
   musicTitle: string
-  setMusicTitle: Dispatch<SetStateAction<string>>
+  setMusicTitle: (value: string) => void
 }
 
 const MusicTitleInput = (props: MusicTitleInputProps) => {
@@ -13,6 +12,8 @@ const MusicTitleInput = (props: MusicTitleInputProps) => {
       id="title-field"
       label="Music Title"
       variant="standard"
+      // Leaves room for the buttons beside it on phones.
+      sx={{ flex: '1 1 120px', maxWidth: 320 }}
       value={musicTitle}
       onChange={(ev) => setMusicTitle(ev.target.value)}
     />
