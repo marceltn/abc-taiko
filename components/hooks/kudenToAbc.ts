@@ -1,5 +1,5 @@
 const beatsPerMeasure = 4
-const measuresTotalPerLine = 4
+const MEASURES_PER_LINE = 4
 
 interface Sound {
   symbol: string
@@ -62,7 +62,7 @@ const tokenRegex = new RegExp(`(${tokens.join('|')})`)
 
 // A dot makes the note before it half as long again. The note after it keeps
 // the length of its own spelling.
-export const parseKuden = (kuden: string): KudenEvent[] => {
+const parseKuden = (kuden: string, offset: number): KudenEvent[] => {
   const events: KudenEvent[] = []
 
   // Spaces may be anywhere, even inside a syllable. places has the position in
@@ -73,7 +73,7 @@ export const parseKuden = (kuden: string): KudenEvent[] => {
     if (kuden[i] === ' ') continue
     const lower = kuden[i].toLowerCase()
     text += lower
-    for (let j = 0; j < lower.length; j++) places.push(i)
+    for (let j = 0; j < lower.length; j++) places.push(offset + i)
   }
 
   let position = 0
@@ -91,6 +91,32 @@ export const parseKuden = (kuden: string): KudenEvent[] => {
     }
   }
   return events
+}
+
+interface Section {
+  name: string
+  events: KudenEvent[]
+}
+
+// A line that starts with a name in brackets, such as [Intro], begins a section.
+// Until the bracket is closed, the whole line is the name, so that a name being
+// typed is not read as kuden.
+const SECTION = /^[ \t]*\[([^\]\n]*)(?:\]|$)/gm
+
+export const hasSections = (kuden: string): boolean => kuden.search(SECTION) !== -1
+
+export const parseSections = (kuden: string): Section[] => {
+  const starts = [...kuden.matchAll(SECTION)]
+  const textUntil = (from: number, next: number) =>
+    parseKuden(kuden.slice(from, starts[next]?.index ?? kuden.length), from)
+
+  return [
+    { name: '', events: textUntil(0, 0) },
+    ...starts.map((match, i) => ({
+      name: match[1],
+      events: textUntil(match.index + match[0].length, i + 1),
+    })),
+  ]
 }
 
 // Splits a length into values that a single note head can show, plain or
@@ -130,13 +156,16 @@ const formatLength = (beats: number): string => {
   return denominator === 1 ? `${numerator}` : `${numerator}/${denominator}`
 }
 
-const buildHeader = (title: string, tempo?: number): string => {
-  // '%' starts a comment in abc and would cut the title, so use the full-width sign.
-  // A line break would let the rest of the title be read as abc of its own.
-  const safeTitle = title.replace(/[\x00-\x1f\x7f\u2028\u2029]+/g, ' ').trim().replace(/%/g, '％')
+// '%' starts a comment in abc and would cut the text, so use the full-width sign.
+// A line break would let the rest of the text be read as abc of its own.
+const toAbcText = (text: string): string =>
+  text.replace(/[\x00-\x1f\x7f\u2028\u2029]+/g, ' ').trim().replace(/%/g, '％')
+
+const buildHeader = (title: string, tempo: number | undefined, numbered: boolean): string => {
+  const safeTitle = toAbcText(title)
   const titleField = safeTitle ? `T: ${safeTitle}\n` : ''
   const tempoField = tempo ? `Q: 1/4=${tempo}\n` : ''
-  return `X:1\n${titleField}M: 4/4\nL: 1/4\n${tempoField}K: stafflines=1\n`
+  return `X:1\n${titleField}M: 4/4\nL: 1/4\n${tempoField}${numbered ? '%%measurenb 0\n' : ''}K: stafflines=1\n`
 }
 
 export interface Translation {
@@ -144,15 +173,25 @@ export interface Translation {
   notes: NotePlace[]
 }
 
-export function translateKuden(kuden: string, title = '', tempo?: number): Translation {
-  let abc = buildHeader(title, tempo)
+interface Layout {
+  measuresPerLine?: number
+  // The number of the first measure at the start of each line.
+  numbered?: boolean
+}
+
+export function translateKuden(
+  kuden: string,
+  title = '',
+  tempo?: number,
+  { measuresPerLine = MEASURES_PER_LINE, numbered = false }: Layout = {}
+): Translation {
+  let abc = buildHeader(title, tempo, numbered)
   const notes: NotePlace[] = []
   let beatsInMeasure = 0
   let measuresInLine = 0
 
-  for (const { symbol, beats, from, to } of parseKuden(kuden)) {
+  const write = ({ symbol, beats }: Sound) => {
     let remaining = beats
-    const abcFrom = abc.length
 
     // A note that does not fit in the measure continues after the bar line,
     // tied, so that it is still a single hit. Rests need no tie.
@@ -172,12 +211,27 @@ export function translateKuden(kuden: string, title = '', tempo?: number): Trans
         beatsInMeasure = 0
         measuresInLine += 1
       }
-      if (measuresInLine === measuresTotalPerLine) {
+      if (measuresInLine === measuresPerLine) {
         abc += '\n'
         measuresInLine = 0
       }
     }
-    notes.push({ from, to, abcFrom, abcTo: abc.length })
+  }
+
+  for (const { name, events } of parseSections(kuden)) {
+    if (name.trim()) {
+      // A section starts on the first beat of a new line, so a missing beat in
+      // one section does not move the bar lines of the next.
+      if (beatsInMeasure > 0) write({ symbol: REST, beats: beatsPerMeasure - beatsInMeasure })
+      if (measuresInLine > 0) abc += '\n'
+      measuresInLine = 0
+      if (events.length > 0) abc += `P:${toAbcText(name)}\n`
+    }
+    for (const event of events) {
+      const abcFrom = abc.length
+      write(event)
+      notes.push({ from: event.from, to: event.to, abcFrom, abcTo: abc.length })
+    }
   }
   return { abc, notes }
 }

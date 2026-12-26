@@ -5,7 +5,7 @@ import Head from 'next/head'
 import NextLink from 'next/link'
 import { Alert, Box, Button, Container, Link, Slider, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import AbcRender from '@/components/AbcRender'
-import kudenToAbc from '@/components/hooks/kudenToAbc'
+import useKudenTranslate from '@/components/hooks/useKudenTranslate'
 import TaikoPad from '@/components/play/TaikoPad'
 import UseTakeButton from '@/components/play/UseTakeButton'
 import takeToKuden, { BEATS_PER_MEASURE, type StepsPerBeat } from '@/components/play/takeToKuden'
@@ -41,6 +41,8 @@ const Play: NextPage = () => {
     () => take && takeToKuden(take.hits, { bpm: take.bpm, stepsPerBeat }),
     [take, stepsPerBeat]
   )
+
+  const { abc, staffWidth } = useKudenTranslate(result?.kuden ?? '')
 
   const record = () => {
     setWasEmpty(false)
@@ -140,7 +142,7 @@ const Play: NextPage = () => {
               Play again
             </Button>
           </Box>
-          <AbcRender abc={kudenToAbc(result.kuden)} />
+          <AbcRender abc={abc} staffWidth={staffWidth} />
         </Box>
       )}
       {takes.length > 0 && (

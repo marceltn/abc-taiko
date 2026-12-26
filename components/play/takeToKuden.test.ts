@@ -119,6 +119,11 @@ describe('addToKuden', () => {
     expect(addToKuden('don do', 'kon')).toBe('don do su m m\nkon')
     expect(addToKuden(' ', 'kon')).toBe('kon')
   })
+
+  it('counts only the beats of the last section', () => {
+    expect(addToKuden('don\n[Main]\ndon don', 'kon')).toBe('don\n[Main]\ndon don m m\nkon')
+    expect(addToKuden('don\n[Main]', 'kon')).toBe('don\n[Main]\nkon')
+  })
 })
 
 describe('strokeAt', () => {

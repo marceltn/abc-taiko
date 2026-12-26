@@ -12,6 +12,7 @@ import useLibrary from '@/components/hooks/useLibrary';
 import { Help } from '@/components/Help';
 import TaikoNotationLink from '@/components/TaikoNotationLink';
 import MusicTitleInput from '@/components/inputs/MusicTitleInput';
+import AddSectionButton from '@/components/inputs/AddSectionButton';
 import TempoInput from '@/components/inputs/TempoInput';
 import selectText from '@/components/inputs/selectText';
 import ShareButton from '@/components/ShareButton';
@@ -23,7 +24,7 @@ const Home: NextPage = () => {
   const library = useLibrary()
   const song = currentSong(library)
   const { title: musicTitle, kuden, tempo } = song
-  const { abc, notes } = useKudenTranslate(kuden, musicTitle, tempo)
+  const { abc, notes, staffWidth } = useKudenTranslate(kuden, musicTitle, tempo)
   const [cursor, setCursor] = useState<number | null>(null)
   const kudenInput = useRef<HTMLTextAreaElement>(null)
   const kudenBox = useRef<HTMLElement>(null)
@@ -67,10 +68,16 @@ const Home: NextPage = () => {
               inputRef={kudenInput}
               boxRef={kudenBox}
             />
+            <AddSectionButton
+              kuden={kuden}
+              setKuden={(kuden) => updateCurrentSong({ kuden })}
+              inputRef={kudenInput}
+            />
             {/* Below the kuden, so that it never moves the text while typing. */}
             <BackupNotice library={library} />
             <AbcRender
               abc={abc}
+              staffWidth={staffWidth}
               notes={notes}
               cursor={cursor}
               coverRef={kudenBox}

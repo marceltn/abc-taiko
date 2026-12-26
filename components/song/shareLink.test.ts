@@ -95,12 +95,19 @@ describe('song format', () => {
     expect(songToJson({ ...song, tempo: undefined })).toBe(songToJson(song))
   })
 
+  it('asks for newer code only in a song with sections', () => {
+    const withSections = { title: '', kuden: '[Intro]\ndon\n[Parte A]\nkon' }
+    expect(JSON.parse(songToJson(withSections)).v).toBe(2)
+    expect(songFromHash(hashOf(songToLink(withSections, ORIGIN)))).toEqual({ song: withSections })
+    expect(JSON.parse(songToJson({ title: '[Intro]', kuden: 'don [x] don' })).v).toBe(1)
+  })
+
   it.each(['0', '-5', '1000', '90.5', '"90"', 'null', '{}'])('opens a song with the wrong tempo %s, without it', (tempo) => {
     expect(songFromJson(`{"v":1,"title":"","kuden":"don","tempo":${tempo}}`)).toEqual({ song: { title: '', kuden: 'don' } })
   })
 
   it('says when the song needs newer code', () => {
-    expect(songFromJson('{"v":2,"parts":[]}')).toEqual({ problem: 'newer' })
+    expect(songFromJson('{"v":3,"parts":[]}')).toEqual({ problem: 'newer' })
   })
 
   it.each([
