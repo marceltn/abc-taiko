@@ -26,8 +26,9 @@ const HelpTable = (props: HelpTableProps) => {
             <Image
               src={item.noteUrl}
               alt={item.noteAlt}
-              layout="fill"
-              objectFit="contain"
+              fill
+              sizes="100px"
+              style={{ objectFit: 'contain' }}
             />
           </Box>
         </Box>
