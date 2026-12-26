@@ -19,7 +19,7 @@ const drawnBeatsPerMeasure = (kuden: string) => {
   for (const line of tune.lines) {
     for (const element of line.staff[0].voices[0]) {
       if (element.el_type === 'bar') measures.push(0)
-      else measures[measures.length - 1] += element.duration * 4
+      else if (element.duration) measures[measures.length - 1] += element.duration * 4
     }
   }
   return measures
@@ -211,5 +211,34 @@ describe('kudenToAbc', () => {
     expect(abc.slice(notes[2].abcFrom, notes[2].abcTo)).toBe('A3/4')
     expect(notes[0].abcFrom).toBe(HEADER.length)
     expect(notes.slice(1).map(({ abcFrom }) => abcFrom)).toEqual(notes.slice(0, -1).map(({ abcTo }) => abcTo))
+  })
+
+  describe('sections', () => {
+    it('writes the name above a new line', () => {
+      expect(translate('[Intro]\ndon don don don\n\n [Parte A] kon')).toBe('P:Intro\ncccc|\nP:Parte A\nA')
+    })
+
+    it('fills the measure before a section with rests, so the next one starts on the beat', () => {
+      const kuden = 'don don do\n[Dora]\ndon don don don'
+      expect(translate(kuden)).toBe('ccc/z3/2|\nP:Dora\ncccc|')
+      expect(drawnBeatsPerMeasure(kuden)).toEqual([4, 4, 0])
+      expect(translateKuden(kuden).notes).toHaveLength(7)
+    })
+
+    it('never reads a name as kuden, even before its bracket is closed', () => {
+      for (const name of ['[don kon', '[don kon]', '[ran can] ']) expect(translate(`don\n${name}`)).not.toMatch(/c.*[cA]/)
+      expect(translate('[Ran')).toBe('')
+    })
+
+    it('ignores brackets in the middle of a line, and empty ones', () => {
+      expect(translate('don [x] don')).toBe('czc')
+      expect(translate('don\n[]\ndon')).toBe('cc')
+    })
+
+    it('cannot add lines or comments to the score', () => {
+      const [tune] = parseOnly(kudenToAbc('[50%\u2028K: C]\ndon')) as any[]
+      expect(tune.warnings).toBeUndefined()
+      expect(tune.lines[0].staff[0].voices[0][0]).toMatchObject({ el_type: 'part', title: '50％ K: C' })
+    })
   })
 })
