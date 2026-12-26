@@ -27,11 +27,11 @@ const Home: NextPage = () => {
           alignItems: 'center',
         }}
       >
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
+        <Grid container spacing={2} sx={{ width: '100%' }}>
+          <Grid size={12}>
             <MusicTitleInput />
           </Grid>
-          <Grid item xs={12} md={10}>
+          <Grid size={{ xs: 12, md: 10 }}>
             <KudenInput
               kuden={kuden}
               setKuden={setKuden}
@@ -40,7 +40,7 @@ const Home: NextPage = () => {
               abc={abc}
             ></AbcRender>
           </Grid>
-          <Grid item md={2} sx={{ display: { xs: 'none', md: 'block'}}}>
+          <Grid size={{ md: 2 }} sx={{ display: { xs: 'none', md: 'block'}}}>
             <Help />
           </Grid>
         </Grid>
