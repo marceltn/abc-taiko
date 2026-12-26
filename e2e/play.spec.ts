@@ -103,19 +103,37 @@ test('asks before touching a kuden already written', async ({ page, taiko }) => 
   await recordTake(page, ['don'], () => page.keyboard.press('j'))
 
   const use = page.getByRole('button', { name: 'Use in the editor' })
-  const stored = () => page.evaluate(() => localStorage.getItem('@abc-taiko/kuden'))
-  await use.click()
   const dialog = page.getByRole('dialog', { name: 'The editor is not empty' })
+  await use.click()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog).toBeHidden()
-  expect(await stored()).toBe('kon kon')
+  await page.getByRole('link', { name: 'Back to the editor' }).click()
+  await expect(taiko.kuden).toHaveValue('kon kon')
 
+  await page.goto('/play')
+  await setTempo(page, 60)
+  await recordTake(page, ['don'], () => page.keyboard.press('j'))
   await use.click()
   await dialog.getByRole('button', { name: 'Add to the end' }).click()
   await expect(taiko.kuden).toHaveValue('kon kon m m\ndon m m m')
+})
 
-  await page.goBack()
-  await expect(page.getByTestId('taiko')).toBeVisible()
+test('makes the take a new song and keeps the open one', async ({ page, taiko }) => {
+  await taiko.title.fill('Matsuri')
+  await taiko.kuden.fill('kon kon')
+  await taiko.expectScore('A A')
+  await page.goto('/play')
+  await setTempo(page, 60)
+  await recordTake(page, ['don'], () => page.keyboard.press('j'))
+
+  await page.getByRole('button', { name: 'Use in the editor' }).click()
+  await page.getByRole('button', { name: 'New song' }).click()
+  await expect(taiko.kuden).toHaveValue('don m m m')
+  await expect(taiko.title).toHaveValue('')
+
+  await page.getByRole('button', { name: 'Songs' }).click()
+  await page.getByRole('dialog').getByText('Matsuri').click()
+  await expect(taiko.kuden).toHaveValue('kon kon')
 })
 
 test('fits the whole drum on the screen and keeps it still while recording', async ({ page }) => {

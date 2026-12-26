@@ -1,44 +1,40 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/router'
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material'
-import { storageKey } from '../hooks/useStorage'
+import useLibrary from '../hooks/useLibrary'
+import { addSong, currentSong, updateCurrentSong } from '../song/library'
 import addToKuden from './addToKuden'
 
-const KUDEN_KEY = storageKey('kuden')
-
-// Hands the take to the editor, which reads the same stored kuden. Never
-// replaces a kuden without asking.
+// Hands the take to the editor. A kuden already written there is never
+// replaced: the take goes after it or becomes a song of its own.
 export default function UseTakeButton({ kuden }: { kuden: string }) {
   const router = useRouter()
   const [asking, setAsking] = useState(false)
+  const { kuden: written } = currentSong(useLibrary())
 
-  const readSong = () => window.localStorage.getItem(KUDEN_KEY) ?? ''
-  const openEditorWith = (song: string) => {
-    window.localStorage.setItem(KUDEN_KEY, song)
+  const addToOpenSong = () => {
+    updateCurrentSong({ kuden: addToKuden(written, kuden) })
+    router.push('/')
+  }
+  const makeNewSong = () => {
+    addSong({ title: '', kuden })
     router.push('/')
   }
 
   return (
     <>
-      <Button
-        variant="contained"
-        onClick={() => (readSong().trim() ? setAsking(true) : openEditorWith(kuden))}
-      >
+      <Button variant="contained" onClick={() => (written.trim() ? setAsking(true) : addToOpenSong())}>
         Use in the editor
       </Button>
       <Dialog open={asking} onClose={() => setAsking(false)} aria-labelledby="use-take-title">
         <DialogTitle id="use-take-title">The editor is not empty</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            Add this take after it, or replace it? Replacing deletes what is written there.
-          </DialogContentText>
+          <DialogContentText>Add this take to the end of the open song, or make it a new song?</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setAsking(false)}>Cancel</Button>
-          <Button color="error" onClick={() => openEditorWith(kuden)}>
-            Replace
-          </Button>
-          <Button variant="contained" onClick={() => openEditorWith(addToKuden(readSong(), kuden))}>
+          <Button onClick={makeNewSong}>New song</Button>
+          <Button variant="contained" onClick={addToOpenSong}>
             Add to the end
           </Button>
         </DialogActions>
