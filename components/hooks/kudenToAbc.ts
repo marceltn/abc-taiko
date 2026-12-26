@@ -105,7 +105,7 @@ const SECTION = /^[ \t]*\[([^\]\n]*)(?:\]|$)/gm
 
 export const hasSections = (kuden: string): boolean => kuden.search(SECTION) !== -1
 
-const parseSections = (kuden: string): Section[] => {
+export const parseSections = (kuden: string): Section[] => {
   const starts = [...kuden.matchAll(SECTION)]
   const textUntil = (from: number, next: number) =>
     parseKuden(kuden.slice(from, starts[next]?.index ?? kuden.length), from)
