@@ -8,11 +8,13 @@ const PIXEL = Buffer.from(
 export class TaikoPage {
   readonly title: Locator
   readonly kuden: Locator
+  readonly tempo: Locator
   readonly score: Locator
 
   constructor(readonly page: Page) {
     this.title = page.getByLabel('Music Title')
     this.kuden = page.getByLabel('Kuden')
+    this.tempo = page.getByLabel('Tempo')
     this.score = page.getByRole('img', { name: 'Sheet Music' })
   }
 

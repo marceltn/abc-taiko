@@ -6,7 +6,7 @@ const HEADER = 'X:1\nM: 4/4\nL: 1/4\nK: stafflines=1\n'
 const translate = (kuden: string) => {
   let abc = ''
   const Probe = () => {
-    abc = useKudenTranslate(kuden)[1]
+    abc = useKudenTranslate(kuden).abc
     return null
   }
   render(<Probe />)

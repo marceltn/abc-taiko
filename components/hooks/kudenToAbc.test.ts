@@ -1,5 +1,5 @@
 import { parseOnly } from 'abcjs'
-import kudenToAbc from './kudenToAbc'
+import kudenToAbc, { translateKuden } from './kudenToAbc'
 
 const HEADER = 'X:1\nM: 4/4\nL: 1/4\nK: stafflines=1\n'
 
@@ -191,5 +191,25 @@ describe('kudenToAbc', () => {
     it('is not cut at a percent sign', () => {
       expect(drawnTitle('100% Taiko')).toBe('100％ Taiko')
     })
+  })
+
+  describe('tempo', () => {
+    it('reaches the score, and changes nothing when missing', () => {
+      const [tune] = parseOnly(kudenToAbc('don', 'Matsuri', 120)) as any[]
+      expect(tune.warnings).toBeUndefined()
+      expect(tune.metaText.tempo).toMatchObject({ duration: [0.25], bpm: 120 })
+      expect(kudenToAbc('don', 'Matsuri', undefined)).toBe(kudenToAbc('don', 'Matsuri'))
+    })
+  })
+
+  it('tells which text each note comes from', () => {
+    const kuden = 'İ hey Don  d o ko.\nx2 . konnn su'
+    const { abc, notes } = translateKuden(kuden)
+    expect(notes.map(({ from, to }) => kuden.slice(from, to))).toEqual([
+      'Don', 'd o', 'ko.', 'x2 .', 'konnn', 'su',
+    ])
+    expect(abc.slice(notes[2].abcFrom, notes[2].abcTo)).toBe('A3/4')
+    expect(notes[0].abcFrom).toBe(HEADER.length)
+    expect(notes.slice(1).map(({ abcFrom }) => abcFrom)).toEqual(notes.slice(0, -1).map(({ abcTo }) => abcTo))
   })
 })
