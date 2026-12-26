@@ -32,7 +32,8 @@ export class TaikoPage {
   }
 
   // What is drawn, in reading order: c and A are the two note heights, "x"
-  // marks a cross-shaped head (rim hit), z is a rest and | a bar line.
+  // marks a cross-shaped head (rim hit), <> a hollow diamond (rim hit of a half
+  // note or longer), z is a rest and | a bar line.
   drawnSymbols(): Promise<string> {
     return this.score.evaluate((svg) =>
       [...svg.querySelectorAll('g[data-name="note"], g[data-name="rest"], g[data-name="bar"]')]
@@ -46,9 +47,11 @@ export class TaikoPage {
 
           const head = element.querySelector('.abcjs-notehead')
           if (!head) return '(no head)'
-          // Cross heads are made of straight lines, round ones only of curves.
-          const isCross = /l/i.test(head.getAttribute('d') ?? '')
-          return (isCross ? 'x' : '') + head.getAttribute('data-name')
+          // Round heads are made only of curves, diamonds only of straight lines,
+          // and crosses of both.
+          const outline = head.getAttribute('d') ?? ''
+          const shape = !/l/i.test(outline) ? '' : /c/i.test(outline) ? 'x' : '<>'
+          return shape + head.getAttribute('data-name')
         })
         .join(' ')
     )

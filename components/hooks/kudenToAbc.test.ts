@@ -44,7 +44,10 @@ describe('kudenToAbc', () => {
       ['ca', '!style=x!c'],
       ['ra', '!style=x!A'],
     ].flatMap(([syllable, symbol]) => [
-      ...lengths.map(([end, abc, beats]) => [syllable + end, symbol + abc, beats] as const),
+      ...lengths.map(([end, abc, beats]) => {
+        const head = beats >= 2 ? symbol.replace('x', 'rhythm') : symbol
+        return [syllable + end, head + abc, beats] as const
+      }),
       ...shortLengths.map(([end, abc, beats]) => [syllable[0] + end, symbol + abc, beats] as const),
     ])
 
@@ -74,7 +77,12 @@ describe('kudenToAbc', () => {
     it('splits and ties long notes at the bar line', () => {
       expect(translate('don donnn')).toBe('cc3-|c')
       expect(translate('don don don konn')).toBe('cccA-|A')
-      expect(translate('do cannn')).toBe('c/!style=x!c3-!style=x!c/-|!style=x!c/')
+      expect(translate('do cannn')).toBe('c/!style=rhythm!c3-!style=x!c/-|!style=x!c/')
+    })
+
+    it('gives a dotted rim hit the head of its own length', () => {
+      expect(translate('can. cann.')).toBe('!style=x!c3/2!style=rhythm!c2-!style=x!c/-|!style=x!c/')
+      expect(translate('cann.')).toBe('!style=rhythm!c3')
     })
   })
 
