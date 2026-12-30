@@ -152,6 +152,17 @@ test('fits the whole drum on the screen and keeps it still while recording', asy
   expect(await drum.boundingBox()).toEqual(before)
 })
 
+test('shows the keys on the drum, but no stroke names', async ({ page, isMobile }) => {
+  const drum = page.getByTestId('taiko').getByRole('img')
+  await expect(drum).toBeVisible()
+  const visible = await drum.locator('text').evaluateAll((texts) =>
+    texts.filter((text) => text.getBoundingClientRect().width > 0).map((text) => text.textContent)
+  )
+  expect(visible).toEqual(isMobile ? [] : ['key D', 'key F', 'key J', 'key K'])
+  // Screen readers still hear which stroke is where.
+  await expect(drum).toHaveAccessibleName(/Kon.*Don.*Ran.*Can/)
+})
+
 test('fits the whole drum on a phone on its side', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'only phones turn')
   await page.setViewportSize({ width: 734, height: 343 })

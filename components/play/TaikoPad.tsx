@@ -24,11 +24,11 @@ const zones: { stroke: Stroke; path: string; fill: string }[] = [
   { stroke: 'don', path: halfDisc(SKIN, 'right'), fill: '#f8edd6' },
 ]
 
-const labels: { stroke: Stroke; name: string; keyName: string; x: number; fill: string }[] = [
-  { stroke: 'ran', name: 'Ran', keyName: 'D', x: -83, fill: '#fff' },
-  { stroke: 'kon', name: 'Kon', keyName: 'F', x: -33, fill: '#3b2415' },
-  { stroke: 'don', name: 'Don', keyName: 'J', x: 33, fill: '#3b2415' },
-  { stroke: 'can', name: 'Can', keyName: 'K', x: 83, fill: '#fff' },
+const keyLabels: { keyName: string; x: number; fill: string }[] = [
+  { keyName: 'D', x: -83, fill: '#fff' },
+  { keyName: 'F', x: -33, fill: '#3b2415' },
+  { keyName: 'J', x: 33, fill: '#3b2415' },
+  { keyName: 'K', x: 83, fill: '#fff' },
 ]
 
 const isTyping = (target: EventTarget | null) =>
@@ -111,18 +111,18 @@ function TaikoPad({ onHit, onRelease }: TaikoPadProps) {
           <path key={stroke} data-stroke={stroke} d={path} fill={fill} />
         ))}
         <line y1={-RADIUS} y2={RADIUS} stroke="#3b2415" strokeWidth="1" strokeDasharray="3 3" />
-        {labels.map(({ stroke, name, keyName, x, fill }) => (
-          <text key={stroke} x={x} textAnchor="middle" fill={fill} fontSize="13" fontWeight="700">
-            {name}
-            <Box
-              component="tspan"
-              x={x}
-              dy="14"
-              sx={{ fontSize: 10, fontWeight: 400, '@media (hover: none)': { display: 'none' } }}
-            >
-              {t.key(keyName)}
-            </Box>
-          </text>
+        {keyLabels.map(({ keyName, x, fill }) => (
+          <Box
+            key={keyName}
+            component="text"
+            x={x}
+            y="4"
+            textAnchor="middle"
+            fill={fill}
+            sx={{ fontSize: 10, '@media (hover: none)': { display: 'none' } }}
+          >
+            {t.key(keyName)}
+          </Box>
         ))}
       </Box>
     </Box>
