@@ -45,6 +45,8 @@ can ca. c/4r/4c/4r/4 can ran
 [Part E - taikos]
 okedo: don doko don doko
 don don donn
+okedo Ana: can can can can
+can can cann
 shime: doko doko doko doko
 doko doko doko don
 oodaiko: donn donn

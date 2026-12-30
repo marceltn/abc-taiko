@@ -42,7 +42,7 @@ const en = {
   taikos: 'Several taikos',
   taikosHowTo: 'To write for more than one taiko, start a line with its name and a colon, or use Add taiko:',
   taikosResult: (names: string) =>
-    `The next lines are for the same taiko, until another name or section. Each taiko gets its own line in the score, and a section shows only those that play in it, plus the first one of the song. What has no name is for the Okedo. Names: ${names}.`,
+    `The next lines are for the same taiko, until another name or section. Each taiko gets its own line in the score, and a section shows only those that play in it, plus the first one of the song. What has no name is for the Okedo. For two of the same, give one a name: okedo Ana: gets its own line. Write the name the same way every time. Names: ${names}.`,
   dots: 'Dots',
   dotsHowTo: 'A dot makes the note before it half as long again: Don. lasts one and a half beats.',
   moreRests: 'More rests',
@@ -70,6 +70,8 @@ const en = {
   addSection: 'Add section',
   sectionName: 'Section',
   addTaiko: 'Add taiko',
+  anotherTaiko: (name: string) => `Another ${name}`,
+  playerName: 'Name',
   sheetMusic: 'Sheet Music',
   noErrors: 'No errors',
 

@@ -40,7 +40,7 @@ const ptBR: Messages = {
   taikos: 'Vários taikos',
   taikosHowTo: 'Para escrever para mais de um taiko, comece uma linha com o nome dele e dois-pontos ou use Adicionar taiko:',
   taikosResult: (names) =>
-    `As linhas seguintes são do mesmo taiko, até outro nome ou seção. Cada taiko tem sua própria linha na partitura, e cada seção mostra só os que tocam nela, além do primeiro da música. O que não tem nome é do Okedo. Nomes: ${names}.`,
+    `As linhas seguintes são do mesmo taiko, até outro nome ou seção. Cada taiko tem sua própria linha na partitura, e cada seção mostra só os que tocam nela, além do primeiro da música. O que não tem nome é do Okedo. Para dois iguais, dê um nome a um deles: okedo Ana: ganha sua própria linha. Escreva o nome sempre do mesmo jeito. Nomes: ${names}.`,
   dots: 'Pontos',
   dotsHowTo: 'O ponto aumenta em metade a duração da nota anterior: Don. dura um tempo e meio.',
   moreRests: 'Mais pausas',
@@ -66,6 +66,8 @@ const ptBR: Messages = {
   addSection: 'Adicionar seção',
   sectionName: 'Seção',
   addTaiko: 'Adicionar taiko',
+  anotherTaiko: (name) => `Outro ${name}`,
+  playerName: 'Nome',
   sheetMusic: 'Partitura',
   noErrors: 'Nenhum erro',
 

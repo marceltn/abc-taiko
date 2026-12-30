@@ -1,4 +1,4 @@
-import { hasSections, hasTaikoNames } from '../hooks/kudenToAbc'
+import { hasSections, hasPlayers, hasTaikoNames } from '../hooks/kudenToAbc'
 
 // The one format for a whole song, for links, the library and backup files. New fields can be added freely: they must be optional when read, so
 // that old songs keep opening. Raise the version only for a change that would
@@ -18,6 +18,14 @@ const VERSION_WITH_SECTIONS = 2
 // Version 3 is a song that names its taikos, which older code would also draw as
 // notes.
 const VERSION_WITH_TAIKOS = 3
+// Version 4 has a name after a taiko, such as "okedo Ana:".
+const VERSION_WITH_PLAYERS = 4
+
+const versionFor = (kuden: string): number => {
+  if (hasPlayers(kuden)) return VERSION_WITH_PLAYERS
+  if (hasTaikoNames(kuden)) return VERSION_WITH_TAIKOS
+  return hasSections(kuden) ? VERSION_WITH_SECTIONS : VERSION
+}
 
 // Far beyond a real song, and still quick to draw on a phone.
 export const MAX_KUDEN_LENGTH = 30_000
@@ -38,7 +46,7 @@ export const isSameSong = (a: Song, b: Song): boolean =>
 
 // Without a tempo, the data is the same as before the tempo existed.
 export const songToData = ({ title, kuden, tempo }: Song) => ({
-  v: hasTaikoNames(kuden) ? VERSION_WITH_TAIKOS : hasSections(kuden) ? VERSION_WITH_SECTIONS : VERSION,
+  v: versionFor(kuden),
   title,
   kuden,
   ...(tempo !== undefined && { tempo }),
@@ -50,7 +58,7 @@ export const songToJson = (song: Song): string => JSON.stringify(songToData(song
 // left to the caller: a song already on the device must open whatever its size.
 export const songFromData = (data: any): { song: Song } | { problem: 'broken' | 'newer' } => {
   if (typeof data?.v !== 'number') return { problem: 'broken' }
-  if (data.v > VERSION_WITH_TAIKOS) return { problem: 'newer' }
+  if (data.v > VERSION_WITH_PLAYERS) return { problem: 'newer' }
 
   const { title = '', kuden, tempo } = data
   if (typeof title !== 'string' || typeof kuden !== 'string') return { problem: 'broken' }

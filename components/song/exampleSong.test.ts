@@ -1,5 +1,5 @@
 import { parseOnly } from 'abcjs'
-import kudenToAbc, { SPELLINGS, parseSections, translateKuden } from '../hooks/kudenToAbc'
+import kudenToAbc, { SPELLINGS, hasPlayers, parseSections, translateKuden } from '../hooks/kudenToAbc'
 import { LANGUAGES, messagesIn } from '../i18n/language'
 import { EXAMPLE_SONG, exampleSongIn, isExampleSong } from './exampleSong'
 import { songFromJson, songToJson } from './song'
@@ -18,13 +18,14 @@ describe('the example song', () => {
     ['a dotted note', () => written.some((note) => note.endsWith('.'))],
     ['sections', () => parseSections(kuden).filter(({ name }) => name).length > 1],
     ['taikos that play together', () => parseSections(kuden).some(({ passages }) => passages.length > 2)],
+    ['two of the same taiko', () => hasPlayers(kuden)],
     ['a measure left short before a section', () => /z\|\n(\[V:.*\n)*P:/.test(kudenToAbc(kuden))],
   ])('uses %s', (_, isUsed) => {
     expect(isUsed()).toBe(true)
   })
 
   it('has nothing that is not notation', () => {
-    const names = /^(\[.*\]$|\w+:)/gm
+    const names = /^(\[.*\]$|\w+( \w+)?:)/gm
     expect(written.join('')).toBe(kuden.replace(names, '').replace(/\s/g, ''))
   })
 
