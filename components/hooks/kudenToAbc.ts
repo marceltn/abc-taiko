@@ -10,7 +10,7 @@ interface Sound {
 
 // Where the text of a hit or rest is, from its first character to just after
 // its last.
-interface KudenEvent extends Sound {
+export interface KudenEvent extends Sound {
   from: number
   to: number
 }
@@ -24,7 +24,7 @@ export interface NotePlace {
   written: { abcFrom: number; abcTo: number }[]
 }
 
-const REST = 'z'
+export const REST = 'z'
 
 // The spelling of a hit sets its length: donnn, donn, don, do, d, d/2 and d/4
 // go from a whole note to a sixty-fourth, each half as long as the one before.
@@ -100,15 +100,20 @@ const parseKuden = (kuden: string, offset: number): KudenEvent[] => {
 }
 
 // What one part plays, from its name in the kuden to the next name.
-interface Passage {
+export interface Passage {
   part: Part
   events: KudenEvent[]
+  // Where its text is in the kuden, without the name.
+  from: number
+  to: number
 }
 
-interface Section {
+export interface Section {
   name: string
   // In the order of the kuden. A part may have more than one.
   passages: Passage[]
+  // Where its text ends in the kuden.
+  to: number
 }
 
 // A line that starts with a name in brackets, such as [Intro], begins a section.
@@ -154,23 +159,44 @@ export const sectionEnd = (kuden: string, position: number): number =>
 const parsePassages = (kuden: string, from: number, to: number): Passage[] => {
   const text = kuden.slice(from, to)
   const starts = [...text.matchAll(TAIKO)]
-  const eventsUntil = (start: number, next: number) =>
-    parseKuden(text.slice(start, starts[next]?.index), from + start)
+  const passageUntil = (part: Part, start: number, next: number): Passage => {
+    const end = starts[next]?.index ?? text.length
+    return { part, events: parseKuden(text.slice(start, end), from + start), from: from + start, to: from + end }
+  }
 
   return [
-    { part: MAIN_PART, events: eventsUntil(0, 0) },
-    ...starts.map((match, i) => ({
-      part: {
+    passageUntil(MAIN_PART, 0, 0),
+    ...starts.map((match, i) => passageUntil(
+      {
         taiko: TAIKOS.find((taiko) => spellingsOf(taiko).includes(match[1].toLowerCase()))!,
         player: (match[2] ?? '').trim().replace(/\s+/g, ' '),
       },
-      events: eventsUntil(match.index + match[0].length, i + 1),
-    })),
+      match.index + match[0].length,
+      i + 1
+    )),
   ]
 }
 
 export const parseSections = (kuden: string): Section[] =>
-  splitSections(kuden).map(({ name, from, to }) => ({ name, passages: parsePassages(kuden, from, to) }))
+  splitSections(kuden).map(({ name, from, to }) => ({ name, passages: parsePassages(kuden, from, to), to }))
+
+// The sections as the score shows them: one with no name goes on from the one
+// before it.
+export const drawnSections = (kuden: string): Section[] => {
+  const sections: Section[] = []
+  for (const { name, passages, to } of parseSections(kuden)) {
+    const last = sections.at(-1)
+    if (name.trim() || !last) {
+      sections.push({ name, passages: [...passages], to })
+      continue
+    }
+    // The name of an empty section is not for what follows it.
+    if (last.passages.every(({ events }) => events.length === 0)) last.name = ''
+    last.passages.push(...passages)
+    last.to = to
+  }
+  return sections
+}
 
 // Those that play something, in the order of the kuden.
 export const partsIn = (sections: Section[]): Part[] =>
@@ -323,18 +349,7 @@ export function translateKuden(
   tempo?: number,
   { measuresPerLine = MEASURES_PER_LINE, numbered = false }: Layout = {}
 ): Translation {
-  // A section with no name goes on from the one before it.
-  const sections: Section[] = []
-  for (const { name, passages } of parseSections(kuden)) {
-    const last = sections.at(-1)
-    if (name.trim() || !last) {
-      sections.push({ name, passages: [...passages] })
-      continue
-    }
-    // The name of an empty section is not for what follows it.
-    if (last.passages.every(({ events }) => events.length === 0)) last.name = ''
-    last.passages.push(...passages)
-  }
+  const sections = drawnSections(kuden)
 
   // In the order in which they first play, with the ones of the same taiko
   // together.

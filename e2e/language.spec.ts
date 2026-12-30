@@ -109,12 +109,26 @@ for (const { language } of LANGUAGES) {
     test.use({ locale: language })
 
     test('fits every page on the screen', async ({ page, isMobile }) => {
+      await page.goto('/')
+      await page.locator('#kuden-input').fill('don don don don kon\n[A section with quite a long name]\ndon')
       for (const width of isMobile ? [320, 375, 393] : [900, 1280]) {
         await page.setViewportSize({ width, height: 700 })
         for (const path of ['/', '/play', '/share']) {
           await page.goto(path)
           await expect(page.locator('html')).toHaveAttribute('lang', language)
           expect(await overflow(page), `${path} at ${width}px`).toBe(0)
+          if (path === '/play') {
+            // With every control that a song adds.
+            await page.getByRole('slider', { name: t.tempo }).fill('75')
+            await page.getByLabel(t.passage).selectOption('0')
+            await expect(page.getByLabel(t.toMeasure)).toBeVisible()
+            expect(await overflow(page), `${path} at ${width}px, with a section`).toBe(0)
+            await page.getByLabel(t.passage).selectOption('1')
+            expect(await overflow(page), `${path} at ${width}px, with a long name`).toBe(0)
+            const record = (await page.getByRole('button', { name: t.record, exact: true }).boundingBox())!
+            const beats = (await page.getByTestId('beat').boundingBox())!
+            expect(beats.y, 'the beats stay beside the buttons').toBeLessThan(record.y + record.height)
+          }
 
           // The top bar stays in one line, with every word whole.
           const buttons = page.getByRole('banner').locator('button:visible, a:visible')
@@ -139,13 +153,13 @@ for (const { language } of LANGUAGES) {
     test('plays, saves and lists songs', async ({ page }) => {
       await page.goto('/play')
       await page.getByRole('slider', { name: t.tempo }).fill('180')
-      await page.getByRole('button', { name: t.start, exact: true }).click()
+      await page.getByRole('button', { name: t.record, exact: true }).click()
       await page.waitForFunction(() => Number(document.querySelector<HTMLElement>('[data-beat]')?.dataset.beat || -9) >= 0)
       await page.keyboard.press('j')
       await expect(page.getByRole('status')).toHaveText(t.recording(1))
       await page.getByRole('button', { name: t.stop, exact: true }).click()
       await expect(page.getByTestId('take-kuden')).toHaveText('don m m m')
-      await page.getByRole('button', { name: t.useInEditor }).click()
+      await page.getByRole('link', { name: t.backToEditor }).click()
 
       await expect(page.getByText(t.onlyInThisBrowser(1))).toBeVisible()
       await page.getByRole('button', { name: t.exampleSong, exact: true }).click()
