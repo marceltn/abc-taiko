@@ -138,9 +138,12 @@ const ptBR: Messages = {
 
   playTheTaiko: 'Tocar o taiko',
   bpm: (n) => `${n} bpm`,
-  shortestNote: 'Nota mais curta',
-  eighths: 'Colcheias',
-  sixteenths: 'Semicolcheias',
+  noteSpeed: 'Velocidade das notas',
+  normalNotes: 'Normal',
+  fastNotes: 'Notas rápidas',
+  normalNotesHint: 'Para a maioria das músicas: até 2 batidas por clique, como “do ko”.',
+  fastNotesHint: 'Para trechos com 3 ou 4 batidas por clique, como “d k d k”. Toque devagar, ou o ritmo pode sair errado.',
+  switchNoteSpeed: 'O ritmo não saiu certo? Troque entre Normal e Notas rápidas acima do tambor. Não precisa tocar de novo.',
   start: 'Iniciar',
   stop: 'Parar',
   beforeTake: 'Quatro cliques, depois toque.',
@@ -153,7 +156,7 @@ const ptBR: Messages = {
     n === 1
       ? '1 batida ficou de fora por estar perto demais de outra. O kuden não mostra as duas mãos ao mesmo tempo.'
       : `${n} batidas ficaram de fora por estarem perto demais de outras. O kuden não mostra as duas mãos ao mesmo tempo.`,
-  tryFasterNotes: 'Se eram notas rápidas, escolha 1/16.',
+  tryFasterNotes: 'Se eram notas rápidas, escolha Notas rápidas acima do tambor.',
   doubtfulHits: (n, total) =>
     `${n} de ${total} batidas ${n === 1 ? 'caiu' : 'caíram'} quase no meio entre duas posições, então confira o ritmo. Um andamento mais lento ajuda.`,
   playAgain: 'Tocar de novo',

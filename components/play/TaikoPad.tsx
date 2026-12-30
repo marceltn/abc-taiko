@@ -105,7 +105,7 @@ function TaikoPad({ onHit, onRelease }: TaikoPadProps) {
         role="img"
         aria-label={t.drum}
         // Leaves room for the bar and the controls above it on any screen.
-        sx={{ display: 'block', width: 'clamp(150px, 100svh - 270px, 420px)', maxWidth: '100%' }}
+        sx={{ display: 'block', width: { xs: 'clamp(150px, 100svh - 340px, 420px)', sm: 'clamp(150px, 100svh - 300px, 420px)' }, maxWidth: '100%' }}
       >
         {zones.map(({ stroke, path, fill }) => (
           <path key={stroke} data-stroke={stroke} d={path} fill={fill} />

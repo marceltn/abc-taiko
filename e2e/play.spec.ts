@@ -15,7 +15,7 @@ const waitForBeat = (page: Page, beat: number) =>
   )
 
 const setTempo = async (page: Page, bpm: number) => {
-  const slider = page.getByRole('slider', { name: 'Tempo' })
+  const slider = page.getByRole('slider')
   await slider.fill(String(bpm))
   await expect(page.getByText(`${bpm} bpm`)).toBeVisible()
 }
@@ -162,6 +162,50 @@ test('shows the keys on the drum, but no stroke names', async ({ page, isMobile 
   // Screen readers still hear which stroke is where.
   await expect(drum).toHaveAccessibleName(/Kon.*Don.*Ran.*Can/)
 })
+
+test('explains the note speed and changes it after a take, without playing again', async ({ page }) => {
+  await expect(page.getByText('up to 2 hits per click')).toBeInViewport({ ratio: 1 })
+
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await waitForBeat(page, 0)
+  await page.keyboard.press('j')
+  await page.waitForTimeout(250)
+  await page.keyboard.press('f')
+  await waitForBeat(page, 1)
+  await page.keyboard.press('j')
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByText('No need to play again')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Fast notes' }).click()
+  await expect(page.getByText('3 or 4 hits per click')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId('take-kuden')).toHaveText('d ko. don m m')
+})
+
+for (const locale of ['en-US', 'pt-BR', 'ja-JP']) {
+  test.describe(`in ${locale}`, () => {
+    test.use({ locale })
+    test('fits the note speeds and the drum on the screen', async ({ page, isMobile }) => {
+      const options = page.locator('[aria-describedby="note-speed-hint"]').getByRole('button')
+      const drum = page.getByTestId('taiko').getByRole('img')
+      await expect(options).toHaveCount(2)
+      const before = await drum.boundingBox()
+      for (const option of await options.all()) {
+        await option.click()
+        await expect(option).toBeInViewport({ ratio: 1 })
+        await expect(page.locator('#note-speed-hint')).toBeInViewport({ ratio: 1 })
+        await expect(drum).toBeInViewport({ ratio: 0.99 })
+        expect(await drum.boundingBox()).toEqual(before)
+      }
+
+      if (!isMobile) return
+      await page.setViewportSize({ width: 734, height: 343 })
+      for (const option of await options.all()) {
+        await option.click()
+        await expect(drum).toBeInViewport({ ratio: 0.99 })
+      }
+    })
+  })
+}
 
 test('fits the whole drum on a phone on its side', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'only phones turn')
