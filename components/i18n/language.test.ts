@@ -50,7 +50,7 @@ test('keeps the choice on the page when the browser does not save it', () => {
 
 test('no text is empty or left in English', () => {
   // The same in both languages on purpose.
-  const shared = new Set(['kuden', 'link', 'backup', 'bpm'])
+  const shared = new Set(['kuden', 'link', 'backup', 'bpm', 'normalNotes'])
   // Two different counts, for the singular and the plural.
   const written = (value: unknown): string =>
     typeof value === 'function' ? [value(1, 9), value(2, 9)].join() : JSON.stringify(value)

@@ -140,9 +140,12 @@ const en = {
 
   playTheTaiko: 'Play the taiko',
   bpm: (n: number) => `${n} bpm`,
-  shortestNote: 'Shortest note',
-  eighths: 'Eighths',
-  sixteenths: 'Sixteenths',
+  noteSpeed: 'Speed of the notes',
+  normalNotes: 'Normal',
+  fastNotes: 'Fast notes',
+  normalNotesHint: 'For most songs: up to 2 hits per click, like “do ko”.',
+  fastNotesHint: 'For parts with 3 or 4 hits per click, like “d k d k”. Play them slowly, or the rhythm may come out wrong.',
+  switchNoteSpeed: 'Rhythm not right? Switch between Normal and Fast notes above the drum. No need to play again.',
   start: 'Start',
   stop: 'Stop',
   beforeTake: 'Four clicks, then play.',
@@ -153,7 +156,7 @@ const en = {
   take: 'Take',
   droppedHits: (n: number) =>
     `${hits(n)} left out for being too close to another one. Kuden cannot show both hands at once.`,
-  tryFasterNotes: 'If they were fast notes, choose 1/16.',
+  tryFasterNotes: 'If they were fast notes, choose Fast notes above the drum.',
   doubtfulHits: (n: number, total: number) =>
     `${hits(n)} of ${total} fell almost halfway between two places, so check the rhythm. A slower tempo helps.`,
   playAgain: 'Play again',

@@ -12,6 +12,9 @@ import takeToKuden, { BEATS_PER_MEASURE, type StepsPerBeat } from '@/components/
 import useTake, { type Take } from '@/components/play/useTake'
 import useMessages from '@/components/i18n/useMessages'
 
+// A phone on its side: wide lines leave the height for the drum.
+const SHORT_SCREEN = '@media (max-height: 400px)'
+
 const Play: NextPage = () => {
   const t = useMessages()
   const [bpm, setBpm] = useState(80)
@@ -56,17 +59,19 @@ const Play: NextPage = () => {
   else if (result) status = t.takeReady
 
   return (
-    <Container maxWidth="sm" sx={{ touchAction: 'manipulation', pb: 4 }}>
+    <Container maxWidth="sm" sx={{ touchAction: 'manipulation', pb: 4, [SHORT_SCREEN]: { maxWidth: 'none' } }}>
       <Head>
         <title>{t.playTheTaiko}</title>
       </Head>
       <Box ref={controls} sx={{ pt: 1, scrollMarginTop: '64px' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        {/* On phones, the note speed has a line of its own below the tempo. */}
+        <Box sx={{ display: 'flex', flexWrap: { xs: 'wrap', sm: 'nowrap' }, alignItems: 'center', columnGap: 2 }}>
           <Typography id="tempo-label" variant="body2" sx={{ whiteSpace: 'nowrap', minWidth: 62 }}>
             {t.bpm(bpm)}
           </Typography>
           <Slider
             aria-label={t.tempo}
+            sx={{ flex: 1 }}
             value={bpm}
             min={40}
             max={180}
@@ -77,15 +82,29 @@ const Play: NextPage = () => {
           <ToggleButtonGroup
             exclusive
             size="small"
-            aria-label={t.shortestNote}
+            aria-label={t.noteSpeed}
+            aria-describedby="note-speed-hint"
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
             value={stepsPerBeat}
             disabled={isRecording}
             onChange={(_, value: StepsPerBeat | null) => value && setStepsPerBeat(value)}
           >
-            <ToggleButton value={2} aria-label={t.eighths}>1/8</ToggleButton>
-            <ToggleButton value={4} aria-label={t.sixteenths}>1/16</ToggleButton>
+            {([[2, t.normalNotes], [4, t.fastNotes]] as const).map(([value, name]) => (
+              <ToggleButton key={value} value={value} sx={{ flex: 1, whiteSpace: 'nowrap', textTransform: 'none' }}>
+                {name}
+              </ToggleButton>
+            ))}
           </ToggleButtonGroup>
         </Box>
+        {/* Room for two lines, so that the drum stays in place for any choice. */}
+        <Typography
+          id="note-speed-hint"
+          variant="body2"
+          color="text.secondary"
+          sx={{ mt: 0.5, minHeight: '2.86em', [SHORT_SCREEN]: { minHeight: 0 } }}
+        >
+          {stepsPerBeat === 2 ? t.normalNotesHint : t.fastNotesHint}
+        </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 0.5 }}>
           <Button
@@ -137,6 +156,9 @@ const Play: NextPage = () => {
           )}
           <Typography data-testid="take-kuden" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
             {result.kuden}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            {t.switchNoteSpeed}
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 1 }}>
             <UseTakeButton kuden={result.kuden} bpm={take.bpm} />
