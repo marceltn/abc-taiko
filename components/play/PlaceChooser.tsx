@@ -46,7 +46,8 @@ const Choice = ({ label, value, disabled, options, onChoice }: ChoiceProps) => (
     value={value}
     disabled={disabled}
     onChange={(ev) => onChoice(ev.target.value)}
-    sx={{ flex: 1, minWidth: 0 }}
+    // Safari lets a long name out of its box, which makes the page wider.
+    sx={{ flex: 1, minWidth: 0, '& select': { overflow: 'hidden', textOverflow: 'ellipsis' } }}
     slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
   >
     {options.map(([value, name]) => (

@@ -259,12 +259,20 @@ test('fits the whole drum on the screen and keeps it still while recording', asy
   await expect(page.getByRole('status')).toHaveText('Get ready')
   await expect(page.getByRole('button', { name: 'Stop' })).toBeInViewport({ ratio: 1 })
   await expect(drum).toBeInViewport({ ratio: 0.99 })
-  const before = await drum.boundingBox()
+  // From the top of the page: Safari may round the scroll by a pixel while it
+  // settles.
+  const place = () =>
+    drum.evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect()
+      return [left, top + window.scrollY, width, height].map(Math.round)
+    })
+  const before = await place()
   await waitForBeat(page, 0)
-  expect(await drum.boundingBox()).toEqual(before)
+  expect(await place()).toEqual(before)
   await page.keyboard.press('j')
   await expect(page.getByRole('status')).toHaveText('Recording, 1 hit')
-  expect(await drum.boundingBox()).toEqual(before)
+  expect(await place()).toEqual(before)
+  await expect(drum).toBeInViewport({ ratio: 0.99 })
 })
 
 test('shows the keys on the drum, but no stroke names', async ({ page, isMobile }) => {

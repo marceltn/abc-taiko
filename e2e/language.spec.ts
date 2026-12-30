@@ -110,7 +110,7 @@ for (const { language } of LANGUAGES) {
 
     test('fits every page on the screen', async ({ page, isMobile }) => {
       await page.goto('/')
-      await page.locator('#kuden-input').fill('don don don don kon')
+      await page.locator('#kuden-input').fill('don don don don kon\n[A section with quite a long name]\ndon')
       for (const width of isMobile ? [320, 375, 393] : [900, 1280]) {
         await page.setViewportSize({ width, height: 700 })
         for (const path of ['/', '/play', '/share']) {
@@ -123,6 +123,8 @@ for (const { language } of LANGUAGES) {
             await page.getByLabel(t.passage).selectOption('0')
             await expect(page.getByLabel(t.toMeasure)).toBeVisible()
             expect(await overflow(page), `${path} at ${width}px, with a section`).toBe(0)
+            await page.getByLabel(t.passage).selectOption('1')
+            expect(await overflow(page), `${path} at ${width}px, with a long name`).toBe(0)
             const record = (await page.getByRole('button', { name: t.record, exact: true }).boundingBox())!
             const beats = (await page.getByTestId('beat').boundingBox())!
             expect(beats.y, 'the beats stay beside the buttons').toBeLessThan(record.y + record.height)
