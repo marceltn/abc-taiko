@@ -42,6 +42,14 @@ can c/2r/2c/2r/2 ca can ran
 don do. d/4k/4d/4k/4 don kon
 can ca. c/4r/4c/4r/4 can ran
 
+[Part E - taikos]
+okedo: don doko don doko
+don don donn
+shime: doko doko doko doko
+doko doko doko don
+oodaiko: donn donn
+donnn
+
 [Ending]
 doko doko dkdk don
 konnn

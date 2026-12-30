@@ -37,21 +37,27 @@ interface Drawing {
   notes: DrawnNote[]
 }
 
-// Both lists are in the order of the song.
+// Each drawn note says where it is in the abc.
 const findDrawnNotes = (tune: Abcjs.TuneObject | undefined, notes: NotePlace[]): DrawnNote[] => {
-  const written: any[] = (tune?.lines ?? [])
-    .flatMap((line) => line.staff?.[0].voices?.[0] ?? [])
+  const drawn: any[] = (tune?.lines ?? [])
+    .flatMap((line) => line.staff ?? [])
+    .flatMap((staff) => staff.voices?.[0] ?? [])
     .filter((each: any) => each.el_type === 'note')
+    .sort((a: any, b: any) => a.startChar - b.startChar)
+
+  const found = notes.map((note): DrawnNote => ({ note, elements: [] }))
+  const pieces = found
+    .flatMap(({ note, elements }) => note.written.map((place) => ({ ...place, elements })))
+    .sort((a, b) => a.abcFrom - b.abcFrom)
   let next = 0
-  return notes.map((note) => {
-    const elements: Element[] = []
-    while (next < written.length && written[next].startChar < note.abcTo) {
-      // Before the note there may be rests that fill the measure of a section.
-      if (written[next].startChar >= note.abcFrom) elements.push(...(written[next].abselem?.elemset ?? []))
+  for (const { abcFrom, abcTo, elements } of pieces) {
+    while (next < drawn.length && drawn[next].startChar < abcTo) {
+      // Between the notes there may be rests that fill a measure.
+      if (drawn[next].startChar >= abcFrom) elements.push(...(drawn[next].abselem?.elemset ?? []))
       next++
     }
-    return { note, elements }
-  })
+  }
+  return found
 }
 
 // The note just before the cursor, which is the last one typed.

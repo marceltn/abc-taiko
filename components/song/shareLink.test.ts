@@ -102,12 +102,20 @@ describe('song format', () => {
     expect(JSON.parse(songToJson({ title: '[Intro]', kuden: 'don [x] don' })).v).toBe(1)
   })
 
+  it('asks for newer code only in a song that names its taikos', () => {
+    for (const kuden of ['don\nshime: doko', '[Intro] Shime : don', 'okedo: don']) {
+      expect(JSON.parse(songToJson({ title: '', kuden })).v).toBe(3)
+      expect(songFromHash(hashOf(songToLink({ title: '', kuden }, ORIGIN)))).toEqual({ song: { title: '', kuden } })
+    }
+    expect(JSON.parse(songToJson({ title: 'shime: don', kuden: '[shime: ]\ndon shime: don' })).v).toBe(2)
+  })
+
   it.each(['0', '-5', '1000', '90.5', '"90"', 'null', '{}'])('opens a song with the wrong tempo %s, without it', (tempo) => {
     expect(songFromJson(`{"v":1,"title":"","kuden":"don","tempo":${tempo}}`)).toEqual({ song: { title: '', kuden: 'don' } })
   })
 
   it('says when the song needs newer code', () => {
-    expect(songFromJson('{"v":3,"parts":[]}')).toEqual({ problem: 'newer' })
+    expect(songFromJson('{"v":4,"parts":[]}')).toEqual({ problem: 'newer' })
   })
 
   it.each([

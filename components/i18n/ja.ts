@@ -36,6 +36,10 @@ const ja: Messages = {
   sectionsResult:
     '名前は自由です。楽譜の上に表示され、そのセクションは新しい段から始まります。直前の小節が足りないときは、休符で埋まります。',
   partB: 'パートB',
+  taikos: '複数の太鼓',
+  taikosHowTo: '2つ以上の太鼓を書くには、行の最初に太鼓の名前とコロンを書くか、「太鼓を追加」を使います：',
+  taikosResult: (names) =>
+    `次の名前かセクションまで、続く行も同じ太鼓になります。楽譜では太鼓ごとに段が分かれます。各セクションには、そこで演奏する太鼓と、曲の最初の太鼓だけが表示されます。名前がない行は Okedo です。使える名前：${names}`,
   dots: '付点',
   dotsHowTo: '点を付けると、直前の音符が1.5倍の長さになります。 Don. は1拍半です。',
   moreRests: 'その他の休符',
@@ -52,6 +56,7 @@ const ja: Messages = {
     'Part B - rim': 'パートB - 縁',
     'Part C - rests': 'パートC - 休符',
     'Part D - fast': 'パートD - 速い',
+    'Part E - taikos': 'パートE - 複数の太鼓',
     Ending: 'エンディング',
   },
 
@@ -59,6 +64,7 @@ const ja: Messages = {
   tempoShort: 'テンポ',
   addSection: 'セクションを追加',
   sectionName: 'セクション',
+  addTaiko: '太鼓を追加',
   sheetMusic: '楽譜',
   noErrors: 'エラーなし',
 

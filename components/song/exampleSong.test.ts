@@ -17,13 +17,14 @@ describe('the example song', () => {
   it.each<[string, () => boolean]>([
     ['a dotted note', () => written.some((note) => note.endsWith('.'))],
     ['sections', () => parseSections(kuden).filter(({ name }) => name).length > 1],
-    ['a measure left short before a section', () => /z\|\nP:/.test(kudenToAbc(kuden))],
+    ['taikos that play together', () => parseSections(kuden).some(({ passages }) => passages.length > 2)],
+    ['a measure left short before a section', () => /z\|\n(\[V:.*\n)*P:/.test(kudenToAbc(kuden))],
   ])('uses %s', (_, isUsed) => {
     expect(isUsed()).toBe(true)
   })
 
   it('has nothing that is not notation', () => {
-    const names = /^\[.*\]$/gm
+    const names = /^(\[.*\]$|\w+:)/gm
     expect(written.join('')).toBe(kuden.replace(names, '').replace(/\s/g, ''))
   })
 
@@ -32,8 +33,11 @@ describe('the example song', () => {
     expect(tune.warnings).toBeUndefined()
     expect(kudenToAbc(kuden)).toMatch(/\|\n?$/)
     // One line of kuden is one measure, so that it is easy to follow.
-    const measures = kuden.split('\n').filter((line) => line && !line.startsWith('['))
-    expect(kudenToAbc(kuden).match(/\|/g)).toHaveLength(measures.length)
+    const lines = kuden.split('\n').filter((line) => line && !line.startsWith('['))
+    const measures = kudenToAbc(kuden).match(/[^|\]\n]*[cAz][^|\n]*\|/g)!
+    // Taikos that are silent have whole rests, and so does the line "x4".
+    const played = measures.filter((measure) => !measure.endsWith('z4|'))
+    expect(played).toHaveLength(lines.filter((line) => line !== 'x4').length)
   })
 
   it.each(LANGUAGES)('changes only its names in $name', ({ language }) => {
