@@ -1,8 +1,7 @@
-import addTaikoLine, { partsToAdd } from './addTaikoLine'
-import { parseSections } from '../hooks/kudenToAbc'
-import { PARTS, partName } from '../song/taikos'
+import addTaikoLine, { taikosToAdd } from './addTaikoLine'
+import { TAIKOS, partName } from '../song/taikos'
 
-const shime = PARTS.find((part) => partName(part) === 'Shime')!
+const shime = { taiko: TAIKOS[1], player: '' }
 
 // The bar is the cursor, before and after.
 it.each([
@@ -16,19 +15,21 @@ it.each([
 })
 
 it.each([
-  ['', ['Okedo', 'Shime', 'Oodaiko']],
-  ['don', ['Okedo', 'Okedo 2', 'Shime', 'Oodaiko']],
-  ['shime: don', ['Okedo', 'Shime', 'Shime 2', 'Oodaiko']],
+  ['', 'Okedo | Shime | Oodaiko'],
+  ['don', 'Okedo, + | Shime | Oodaiko'],
+  ['shime Rui: don', 'Okedo | Shime, Shime Rui, + | Oodaiko'],
   // In any section, so that a new section can have the same ones.
-  ['[A]\nokedo 2: don\n[B]\n', ['Okedo', 'Okedo 2', 'Okedo 3', 'Shime', 'Oodaiko']],
-])('offers another of a taiko that is in the song: %j', (kuden, names) => {
-  expect(partsToAdd(kuden).map(partName)).toEqual(names)
+  ['[A]\nokedo Ana: don\nokedo ANA: don\n[B]\n', 'Okedo, Okedo Ana, + | Shime | Oodaiko'],
+])('offers another of a taiko that is in the song: %j', (kuden, offered) => {
+  const names = taikosToAdd(kuden).map(({ parts, canAddAnother }) =>
+    [...parts.map(partName), ...(canAddAnother ? ['+'] : [])].join(', ')
+  )
+  expect(names.join(' | ')).toBe(offered)
 })
 
-it('writes a name that the kuden reads as the same part', () => {
-  for (const part of PARTS) {
-    const { text } = addTaikoLine('', 0, part)
-    expect(parseSections(`${text}don`)[0].passages.at(-1)!.part).toBe(part)
-  }
-  expect(partsToAdd('okedo 9: don').at(8)).toBe(PARTS[8])
+it('tells where the name of the player is', () => {
+  const { text, cursor, player } = addTaikoLine('don\n[B]\n', 1, { ...shime, player: 'Nome' })
+  expect(text).toBe('don\nshime Nome: \n\n[B]\n')
+  expect(text.slice(player.from, player.to)).toBe('Nome')
+  expect(text.slice(0, cursor)).toBe('don\nshime Nome: ')
 })

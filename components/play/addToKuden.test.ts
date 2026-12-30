@@ -19,8 +19,7 @@ describe('adding a take to a song', () => {
     expect(passages.at(-2)!.events).toHaveLength(2)
   })
 
-  it('goes to the first okedo when the song ends with the second', () => {
-    expect(addToKuden('okedo: x4\nokedo 2: x4', 'kon')).toBe('okedo: x4\nokedo 2: x4\nokedo: kon')
-    expect(addToKuden('okedo 1: x4', 'kon')).toBe('okedo 1: x4\nkon')
+  it('goes to the okedo with no name when the song ends with another', () => {
+    expect(addToKuden('okedo: x4\nokedo Ana: x4', 'kon')).toBe('okedo: x4\nokedo Ana: x4\nokedo: kon')
   })
 })

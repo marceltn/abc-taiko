@@ -110,11 +110,11 @@ describe('song format', () => {
     expect(JSON.parse(songToJson({ title: 'shime: don', kuden: '[shime: ]\ndon shime: don' })).v).toBe(2)
   })
 
-  it('asks for newer code only in a song that numbers its taikos', () => {
-    const numbered = { title: '', kuden: 'don\nokedo 2: kon' }
-    expect(JSON.parse(songToJson(numbered)).v).toBe(4)
-    expect(songFromHash(hashOf(songToLink(numbered, ORIGIN)))).toEqual({ song: numbered })
-    expect(JSON.parse(songToJson({ title: '', kuden: 'shime: don\nokedo 0: don' })).v).toBe(3)
+  it('asks for newer code only in a song that names who plays', () => {
+    const named = { title: '', kuden: 'don\nokedo Ana: kon' }
+    expect(JSON.parse(songToJson(named)).v).toBe(4)
+    expect(songFromHash(hashOf(songToLink(named, ORIGIN)))).toEqual({ song: named })
+    expect(JSON.parse(songToJson({ title: '', kuden: 'shime: don\nokedo : don' })).v).toBe(3)
   })
 
   it.each(['0', '-5', '1000', '90.5', '"90"', 'null', '{}'])('opens a song with the wrong tempo %s, without it', (tempo) => {

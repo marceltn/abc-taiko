@@ -1,5 +1,5 @@
 import { eventsOf, parseSections } from '../hooks/kudenToAbc'
-import { MAIN_PART, partName } from '../song/taikos'
+import { MAIN_PART, isSamePart, partInKuden } from '../song/taikos'
 import { BEATS_PER_MEASURE, restsBetween } from './takeToKuden'
 
 // Puts a take after a kuden. A take starts on the first beat of a measure, so
@@ -15,8 +15,8 @@ export default function addToKuden(kuden: string, take: string): string {
 
   // The page plays the main part, so its name goes first when the kuden ends
   // with another one.
-  if (passages.at(-1)!.part !== MAIN_PART) {
-    const name = `${partName(MAIN_PART).toLowerCase()}:`
+  if (!isSamePart(passages.at(-1)!.part, MAIN_PART)) {
+    const name = `${partInKuden(MAIN_PART)}:`
     return `${kuden.trimEnd()}\n${[name, ...rests, take].join(' ')}`
   }
   return [[kuden.trimEnd(), ...rests].join(' '), take].join('\n')

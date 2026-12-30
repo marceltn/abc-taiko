@@ -283,22 +283,31 @@ describe('kudenToAbc', () => {
       expect(drawnLines(kuden)).toEqual([['Oodaiko: 1 hits, 1 beats']])
     })
 
-    it('draws two of the same taiko together, each with its number', () => {
-      expect(drawnLines('don x3\nshime: don don x2\nokedo 2: don don don x1')).toEqual([
-        ['Okedo 1: 1 hits, 4 beats', 'Okedo 2: 3 hits, 4 beats', 'Shime: 2 hits, 4 beats'],
+    it('draws two of the same taiko together, each with its name below', () => {
+      expect(drawnLines('don x3\nshime: don don x2\nokedo Ana: don don don x1')).toEqual([
+        ['Okedo: 1 hits, 4 beats', 'Okedo\\nAna: 3 hits, 4 beats', 'Shime: 2 hits, 4 beats'],
       ])
-      expect(drawnLines('[A]\nokedo 2: don x3\n[B]\ndon don x2')).toEqual([
-        ['Okedo 1: 0 hits, 4 beats', 'Okedo 2: 1 hits, 4 beats'],
-        ['Okedo 1: 2 hits, 4 beats'],
+      expect(drawnLines('[A]\nokedo Ana: don x3\n[B]\nokedo Rui: don don x2')).toEqual([
+        ['Okedo\\nAna: 1 hits, 4 beats'],
+        ['Okedo\\nAna: 0 hits, 4 beats', 'Okedo\\nRui: 2 hits, 4 beats'],
       ])
     })
 
-    it('reads the first one with or without its number', () => {
-      expect(kudenToAbc('okedo 1: don kon')).toBe(kudenToAbc('okedo: don kon'))
-      expect(body('don\nokedo 1: kon\nOKEDO2 : ran')).toBe('[V:1]cAz2|\n[V:2]!style=x!Az3|')
+    it('knows the same player with other capitals and spaces', () => {
+      expect(drawnLines('okedo  João  Rui : don\nOkedo joão rui: kon')).toEqual([['Okedo\\nJoão Rui: 2 hits, 2 beats']])
+      expect(drawnLines('okedo 2: don\nokedo2: kon')).toEqual([['Okedo\\n2: 2 hits, 2 beats']])
     })
 
-    it.each(['okedo 0: don', 'okedo 10: don', 'okedo 2 don'])('does not read %s as a taiko', (kuden) => {
+    it('never reads the name of a player as kuden', () => {
+      expect(body('okedo Don Ran: kon')).toBe('[V:1]A')
+    })
+
+    it('cannot add to the score with the name of a player, and cuts a long one', () => {
+      expect(drawnLines('okedo "50%\\n" x: don')).toEqual([['Okedo\\n”50％＼n” x: 1 hits, 1 beats']])
+      expect(drawnLines('okedo Maximiliana Augusta: don')).toEqual([['Okedo\\nMaximiliana…: 1 hits, 1 beats']])
+    })
+
+    it.each(['okedo Ana don', 'okedo Ana\n: don', 'okedo [Ana]: don'])('does not read %j as a taiko', (kuden) => {
       expect(kudenToAbc(kuden)).not.toContain('V:')
     })
 
