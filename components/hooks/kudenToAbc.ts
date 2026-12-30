@@ -1,4 +1,4 @@
-import { MAIN_TAIKO, TAIKOS, type Taiko } from '../song/taikos'
+import { MAIN_PART, PARTS, TAIKOS, partName, type Part, type Taiko } from '../song/taikos'
 
 const beatsPerMeasure = 4
 const MEASURES_PER_LINE = 4
@@ -99,15 +99,15 @@ const parseKuden = (kuden: string, offset: number): KudenEvent[] => {
   return events
 }
 
-// What one taiko plays, from its name in the kuden to the next name.
+// What one part plays, from its name in the kuden to the next name.
 interface Passage {
-  taiko: Taiko
+  part: Part
   events: KudenEvent[]
 }
 
 interface Section {
   name: string
-  // In the order of the kuden. A taiko may have more than one.
+  // In the order of the kuden. A part may have more than one.
   passages: Passage[]
 }
 
@@ -118,15 +118,21 @@ const SECTION = /^[ \t]*\[([^\]\n]*)(?:\]|$)/gm
 
 // A line that starts with the name of a taiko and a colon, such as "shime:", is
 // for that taiko, and so are the lines after it, up to the next name or section.
+// A number tells apart taikos of the same kind: "okedo 2:" is the second okedo,
+// and "okedo 1:" is the same as "okedo:".
 // Only names on the list count, so that no other text changes its meaning.
 const spellingsOf = ({ name, aliases = [] }: Taiko) => [name.toLowerCase(), ...aliases]
-const TAIKO = new RegExp(`^[ \\t]*(${TAIKOS.flatMap(spellingsOf).join('|')})[ \\t]*[:：]`, 'gim')
+const TAIKO = new RegExp(`^[ \\t]*(${TAIKOS.flatMap(spellingsOf).join('|')})[ \\t]*([1-9])?[ \\t]*[:：]`, 'gim')
 
 export const hasSections = (kuden: string): boolean => kuden.search(SECTION) !== -1
 
 // The name may also come right after the brackets of a section.
-export const hasTaikoNames = (kuden: string): boolean =>
-  splitSections(kuden).some(({ from, to }) => kuden.slice(from, to).search(TAIKO) !== -1)
+const findNames = (kuden: string): RegExpExecArray[] =>
+  splitSections(kuden).flatMap(({ from, to }) => [...kuden.slice(from, to).matchAll(TAIKO)])
+
+export const hasTaikoNames = (kuden: string): boolean => findNames(kuden).length > 0
+
+export const hasTaikoNumbers = (kuden: string): boolean => findNames(kuden).some(([, , number]) => number)
 
 // Where the kuden of each section is, without its name.
 const splitSections = (kuden: string): { name: string; from: number; to: number }[] => {
@@ -152,9 +158,11 @@ const parsePassages = (kuden: string, from: number, to: number): Passage[] => {
     parseKuden(text.slice(start, starts[next]?.index), from + start)
 
   return [
-    { taiko: MAIN_TAIKO, events: eventsUntil(0, 0) },
+    { part: MAIN_PART, events: eventsUntil(0, 0) },
     ...starts.map((match, i) => ({
-      taiko: TAIKOS.find((taiko) => spellingsOf(taiko).includes(match[1].toLowerCase()))!,
+      part: PARTS.find(
+        ({ taiko, number }) => spellingsOf(taiko).includes(match[1].toLowerCase()) && number === Number(match[2] ?? 1)
+      )!,
       events: eventsUntil(match.index + match[0].length, i + 1),
     })),
   ]
@@ -163,8 +171,8 @@ const parsePassages = (kuden: string, from: number, to: number): Passage[] => {
 export const parseSections = (kuden: string): Section[] =>
   splitSections(kuden).map(({ name, from, to }) => ({ name, passages: parsePassages(kuden, from, to) }))
 
-export const eventsOf = (passages: Passage[], taiko: Taiko): KudenEvent[] =>
-  passages.filter((passage) => passage.taiko === taiko).flatMap(({ events }) => events)
+export const eventsOf = (passages: Passage[], part: Part): KudenEvent[] =>
+  passages.filter((passage) => passage.part === part).flatMap(({ events }) => events)
 
 // Splits a length into values that a single note head can show, plain or
 // dotted, longest first. For example, 1.25 beats becomes 1 + 0.25.
@@ -208,14 +216,23 @@ const formatLength = (beats: number): string => {
 const toAbcText = (text: string): string =>
   text.replace(/[\x00-\x1f\x7f\u2028\u2029]+/g, ' ').trim().replace(/%/g, '％')
 
-// taikos is empty in a song that names none.
-const buildHeader = (title: string, tempo: number | undefined, numbered: boolean, taikos: Taiko[]): string => {
+// The name on the score. The first of several gets its number too.
+const scoreName = (part: Part, parts: Part[]): string =>
+  parts.some(({ taiko, number }) => taiko === part.taiko && number > 1)
+    ? `${part.taiko.name} ${part.number}`
+    : partName(part)
+
+// parts is empty in a song that names no taiko.
+const buildHeader = (title: string, tempo: number | undefined, numbered: boolean, parts: Part[]): string => {
   const safeTitle = toAbcText(title)
   const titleField = safeTitle ? `T: ${safeTitle}\n` : ''
   const tempoField = tempo ? `Q: 1/4=${tempo}\n` : ''
   // staffnonote hides the taikos that are silent. Only translateKuden decides
   // which ones, with SHOWN.
-  const voices = taikos.map(({ name }, i) => `V:${i + 1} name="${name}" snm="${name}" stem=up\n`).join('')
+  const voices = parts
+    .map((part) => scoreName(part, parts))
+    .map((name, i) => `V:${i + 1} name="${name}" snm="${name}" stem=up\n`)
+    .join('')
   const voicesField = voices && `%%staffnonote 0\n${voices}`
   return `X:1\n${titleField}M: 4/4\nL: 1/4\n${tempoField}${numbered ? '%%measurenb 0\n' : ''}${voicesField}K: stafflines=1\n`
 }
@@ -310,14 +327,18 @@ export function translateKuden(
     last.passages.push(...passages)
   }
 
-  // In the order in which they first play.
-  const playing = new Set(
-    sections.flatMap(({ passages }) => passages.filter(({ events }) => events.length > 0).map(({ taiko }) => taiko))
+  // In the order in which they first play, with the ones of the same taiko
+  // together.
+  const playing = [
+    ...new Set(sections.flatMap(({ passages }) => passages.filter(({ events }) => events.length > 0).map(({ part }) => part))),
+  ]
+  const together = [...new Set(playing.map(({ taiko }) => taiko))].flatMap((taiko) =>
+    PARTS.filter((part) => part.taiko === taiko && playing.includes(part))
   )
   const isNamed = hasTaikoNames(kuden)
-  const taikos = isNamed ? [...playing] : [MAIN_TAIKO]
+  const players = isNamed ? together : [MAIN_PART]
 
-  let abc = buildHeader(title, tempo, numbered, isNamed ? taikos : [])
+  let abc = buildHeader(title, tempo, numbered, isNamed ? players : [])
   const notes: NotePlace[] = []
 
   sections.forEach(({ name, passages }, i) => {
@@ -325,7 +346,7 @@ export function translateKuden(
     // section does not move the bar lines of the next. Taikos that play together
     // also end together.
     const isLast = i === sections.length - 1
-    const parts = taikos.map((taiko) => writeEvents(eventsOf(passages, taiko), measuresPerLine, !isLast || taikos.length > 1))
+    const parts = players.map((player) => writeEvents(eventsOf(passages, player), measuresPerLine, !isLast || players.length > 1))
     if (parts.every((part) => part.notes.length === 0)) return
     if (name.trim()) abc += `P:${toAbcText(name)}\n`
 

@@ -42,3 +42,28 @@ test('a tap on a note of any taiko finds it in the text', async ({ taiko, isMobi
     taiko.kuden.evaluate((field: HTMLTextAreaElement) => field.value.slice(field.selectionStart, field.selectionEnd))
   await expect.poll(selected).toBe('can')
 })
+
+test('adds a second okedo with its own line', async ({ taiko, page, isMobile, baseURL }) => {
+  const press = (name: string, role: 'button' | 'menuitem') => {
+    const target = page.getByRole(role, { name, exact: true })
+    return isMobile ? target.tap() : target.click()
+  }
+  await press('Add taiko', 'button')
+  await expect(page.getByRole('menuitem')).toHaveText(['Okedo', 'Shime', 'Oodaiko'])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menuitem')).toHaveCount(0)
+
+  await taiko.kuden.fill('don don don don')
+  await press('Add taiko', 'button')
+  await press('Okedo 2', 'menuitem')
+  await page.keyboard.type('kon can')
+  const kuden = 'don don don don\nokedo 2: kon can'
+  await expect(taiko.kuden).toHaveValue(kuden)
+  await taiko.expectScore('c c c c | A xc z |')
+  await expect(taiko.score).toContainText('Okedo 1')
+  await expect(taiko.score).toContainText('Okedo 2')
+
+  await page.goto(songToLink({ title: '', kuden }, baseURL!)!)
+  await taiko.expectScore('c c c c | A xc z |')
+  await expect(taiko.score).toContainText('Okedo 2')
+})

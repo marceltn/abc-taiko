@@ -283,6 +283,25 @@ describe('kudenToAbc', () => {
       expect(drawnLines(kuden)).toEqual([['Oodaiko: 1 hits, 1 beats']])
     })
 
+    it('draws two of the same taiko together, each with its number', () => {
+      expect(drawnLines('don x3\nshime: don don x2\nokedo 2: don don don x1')).toEqual([
+        ['Okedo 1: 1 hits, 4 beats', 'Okedo 2: 3 hits, 4 beats', 'Shime: 2 hits, 4 beats'],
+      ])
+      expect(drawnLines('[A]\nokedo 2: don x3\n[B]\ndon don x2')).toEqual([
+        ['Okedo 1: 0 hits, 4 beats', 'Okedo 2: 1 hits, 4 beats'],
+        ['Okedo 1: 2 hits, 4 beats'],
+      ])
+    })
+
+    it('reads the first one with or without its number', () => {
+      expect(kudenToAbc('okedo 1: don kon')).toBe(kudenToAbc('okedo: don kon'))
+      expect(body('don\nokedo 1: kon\nOKEDO2 : ran')).toBe('[V:1]cAz2|\n[V:2]!style=x!Az3|')
+    })
+
+    it.each(['okedo 0: don', 'okedo 10: don', 'okedo 2 don'])('does not read %s as a taiko', (kuden) => {
+      expect(kudenToAbc(kuden)).not.toContain('V:')
+    })
+
     it('leaves out the taikos that are silent in a section, but never the first one', () => {
       expect(
         drawnLines('[A]\ndon x3\n[B]\nshime: don x3\n[C]\noodaiko: don x3\nshime: x4\n[D]\nx4')

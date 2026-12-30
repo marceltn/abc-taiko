@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Menu, MenuItem } from '@mui/material'
-import { TAIKOS, type Taiko } from '../song/taikos'
-import addTaikoLine from './addTaikoLine'
+import { partName, type Part } from '../song/taikos'
+import addTaikoLine, { partsToAdd } from './addTaikoLine'
 import selectText from './selectText'
 import useMessages from '../i18n/useMessages'
 
@@ -17,13 +17,13 @@ export default function AddTaikoButton({ kuden, setKuden, inputRef }: AddTaikoBu
   const t = useMessages()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
-  const add = (taiko: Taiko) => {
+  const add = (part: Part) => {
     // An open menu takes the focus back, and a phone opens the keyboard only
     // during the tap, so the menu has to close first.
     flushSync(() => setAnchor(null))
     const field = inputRef.current
     if (!field) return
-    const { text, cursor } = addTaikoLine(kuden, field.selectionEnd, taiko)
+    const { text, cursor } = addTaikoLine(kuden, field.selectionEnd, part)
     setKuden(text)
     field.value = text
     selectText(field, cursor, cursor)
@@ -35,9 +35,9 @@ export default function AddTaikoButton({ kuden, setKuden, inputRef }: AddTaikoBu
         {t.addTaiko}
       </Button>
       <Menu open={!!anchor} anchorEl={anchor} onClose={() => setAnchor(null)} disableRestoreFocus>
-        {TAIKOS.map((taiko) => (
-          <MenuItem key={taiko.name} onClick={() => add(taiko)}>
-            {taiko.name}
+        {partsToAdd(kuden).map((part) => (
+          <MenuItem key={partName(part)} onClick={() => add(part)}>
+            {partName(part)}
           </MenuItem>
         ))}
       </Menu>
