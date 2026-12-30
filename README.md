@@ -25,3 +25,6 @@ or change notation, update in the same pull request:
 - the list in `components/song/exampleSong.test.ts`, if it is not a new spelling of a hit or rest
 
 The tests fail if the example or the guide lacks a spelling.
+
+To add a taiko, put it on the list in `components/song/taikos.ts`. Names on that list must stay, because
+saved songs use them.

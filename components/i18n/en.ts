@@ -39,6 +39,10 @@ const en = {
   sectionsResult:
     'Any name works. It goes above the score, and the part starts on a new line. If the measure before it is not full, rests fill it.',
   partB: 'Part B',
+  taikos: 'Several taikos',
+  taikosHowTo: 'To write for more than one taiko, start a line with its name and a colon, or use Add taiko:',
+  taikosResult: (names: string) =>
+    `The next lines are for the same taiko, until another name or section. Each taiko gets its own line in the score, and a section shows only those that play in it, plus the first one of the song. What has no name is for the Okedo. Names: ${names}.`,
   dots: 'Dots',
   dotsHowTo: 'A dot makes the note before it half as long again: Don. lasts one and a half beats.',
   moreRests: 'More rests',
@@ -56,6 +60,7 @@ const en = {
     'Part B - rim': 'Part B - rim',
     'Part C - rests': 'Part C - rests',
     'Part D - fast': 'Part D - fast',
+    'Part E - taikos': 'Part E - taikos',
     Ending: 'Ending',
   },
 
@@ -64,6 +69,7 @@ const en = {
   tempoShort: 'Tempo',
   addSection: 'Add section',
   sectionName: 'Section',
+  addTaiko: 'Add taiko',
   sheetMusic: 'Sheet Music',
   noErrors: 'No errors',
 

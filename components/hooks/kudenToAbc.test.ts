@@ -208,9 +208,8 @@ describe('kudenToAbc', () => {
     expect(notes.map(({ from, to }) => kuden.slice(from, to))).toEqual([
       'Don', 'd o', 'ko.', 'x2 .', 'konnn', 'su',
     ])
-    expect(abc.slice(notes[2].abcFrom, notes[2].abcTo)).toBe('A3/4')
-    expect(notes[0].abcFrom).toBe(HEADER.length)
-    expect(notes.slice(1).map(({ abcFrom }) => abcFrom)).toEqual(notes.slice(0, -1).map(({ abcTo }) => abcTo))
+    const written = notes.map((note) => note.written.map(({ abcFrom, abcTo }) => abc.slice(abcFrom, abcTo)))
+    expect(written).toEqual([['c'], ['c/'], ['A3/4'], ['z3/2z//', 'zz//'], ['A2-A3/4-', 'A-A//'], ['z/']])
   })
 
   describe('sections', () => {
@@ -239,6 +238,101 @@ describe('kudenToAbc', () => {
       const [tune] = parseOnly(kudenToAbc('[50%\u2028K: C]\ndon')) as any[]
       expect(tune.warnings).toBeUndefined()
       expect(tune.lines[0].staff[0].voices[0][0]).toMatchObject({ el_type: 'part', title: '50％ K: C' })
+    })
+  })
+
+  describe('taikos', () => {
+    // What abcjs draws: for each line, each taiko by its short name.
+    const drawnLines = (kuden: string) => {
+      const [tune] = parseOnly(kudenToAbc(kuden)) as any[]
+      expect(tune.warnings).toBeUndefined()
+      return tune.lines.map((line: any) =>
+        line.staff.map((staff: any) => {
+          const voice: any[] = staff.voices[0]
+          const beats = voice.reduce((total, { duration = 0 }) => total + duration * 4, 0)
+          const hits = voice.filter(({ pitches }) => pitches).length
+          return `${staff.title}: ${hits} hits, ${beats} beats`
+        })
+      )
+    }
+    const body = (kuden: string) => kudenToAbc(kuden).split('stafflines=1\n')[1]
+
+    it('draws one line for each, with the same measures', () => {
+      const kuden = 'don don don don\nkon kon kon kon\nshime: doko doko don don\noodaiko: donn'
+      expect(body(kuden)).toBe('[V:1]cccc|AAAA|\n[V:2]c/A/c/A/cc|z4|\n[V:3]c2z2|z4|')
+      expect(drawnLines(kuden)).toEqual([
+        ['Okedo: 8 hits, 8 beats', 'Shime: 6 hits, 8 beats', 'Oodaiko: 1 hits, 8 beats'],
+      ])
+    })
+
+    it('goes on with the same taiko in the next lines, and with the okedo in a new section', () => {
+      expect(body('shime: don\nkon\n[A]\nkon')).toBe('[V:1]cAz2|\n[V:2]z4|\nP:A\n[V:1]""z4|\n[V:2]Az3|')
+      expect(body('shime: don\nokedo: kon\nshime: ran')).toBe('[V:1]c!style=x!Az2|\n[V:2]Az3|')
+    })
+
+    it('draws a song for a single taiko, with its name', () => {
+      expect(drawnLines('shime: don don don don')).toEqual([['Shime: 4 hits, 4 beats']])
+      expect(body('shime: don kon')).toBe('[V:1]cA')
+    })
+
+    it.each(['shime: don', 'SHIME:don', '  Shime : don', 'shime： don', '[A] shime: don'])('reads %s', (kuden) => {
+      expect(drawnLines(kuden)).toEqual([['Shime: 1 hits, 1 beats']])
+    })
+
+    it.each(['oodaiko: don', 'Odaiko: don', 'Ōdaiko: don'])('reads %s', (kuden) => {
+      expect(drawnLines(kuden)).toEqual([['Oodaiko: 1 hits, 1 beats']])
+    })
+
+    it('leaves out the taikos that are silent in a section, but never the first one', () => {
+      expect(
+        drawnLines('[A]\ndon x3\n[B]\nshime: don x3\n[C]\noodaiko: don x3\nshime: x4\n[D]\nx4')
+      ).toEqual([
+        ['Okedo: 1 hits, 4 beats'],
+        ['Okedo: 0 hits, 4 beats', 'Shime: 1 hits, 4 beats'],
+        ['Okedo: 0 hits, 4 beats', 'Shime: 0 hits, 4 beats', 'Oodaiko: 1 hits, 4 beats'],
+        ['Okedo: 0 hits, 4 beats'],
+      ])
+    })
+
+    it('keeps a taiko in every line of a section in which it plays', () => {
+      const four = 'don don don don '
+      expect(drawnLines(`${four.repeat(9)}\nshime: x4 x4 x4 x4 ${four}`)).toEqual([
+        ['Okedo: 16 hits, 16 beats', 'Shime: 0 hits, 16 beats'],
+        ['Okedo: 16 hits, 16 beats', 'Shime: 4 hits, 16 beats'],
+        ['Okedo: 4 hits, 4 beats', 'Shime: 0 hits, 4 beats'],
+      ])
+    })
+
+    it('finds each note where abcjs reads it, also past the end of a line', () => {
+      const kuden = 'x4 x4 x4 don don don do donnn kon\nshime: su x4 x4 x4 x4 ran'
+      const { abc, notes } = translateKuden(kuden)
+      const [tune] = parseOnly(abc) as any[]
+      const starts = tune.lines
+        .flatMap((line: any) => line.staff.flatMap((staff: any) => staff.voices[0]))
+        .filter(({ el_type }: any) => el_type === 'note')
+        .map(({ startChar }: any) => startChar)
+      const startsOf = (word: string) => {
+        const note = notes.find(({ from, to }) => kuden.slice(from, to) === word)!
+        return note.written.map(({ abcFrom, abcTo }) =>
+          starts.filter((start: number) => start >= abcFrom && start < abcTo).map((start: number) => abc.slice(start, start + 2))
+        )
+      }
+      // Half a beat before the line ends, and the rest in the next line.
+      expect(startsOf('donnn')).toEqual([['c/'], ['c3', 'c/']])
+      // This one starts in a line with nothing else to play, which has a mark.
+      expect(startsOf('su')).toEqual([['""']])
+      expect(startsOf('ran')).toEqual([['!s']])
+      expect(notes.map(({ from }) => from)).toEqual([...notes.map(({ from }) => from)].sort((a, b) => a - b))
+    })
+
+    // Text that already meant something else keeps its meaning.
+    it.each([
+      ['don shime: don', 'a name in the middle of a line'],
+      ['shime don', 'a name with no colon'],
+      ['okedos: don', 'a longer word'],
+      ['nagado: don', 'a name that is not on the list'],
+    ])('does not read %s as a taiko: %s', (kuden) => {
+      expect(kudenToAbc(kuden)).not.toContain('V:')
     })
   })
 })

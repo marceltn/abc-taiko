@@ -13,6 +13,7 @@ import { Help } from '@/components/Help';
 import TaikoNotationLink from '@/components/TaikoNotationLink';
 import MusicTitleInput from '@/components/inputs/MusicTitleInput';
 import AddSectionButton from '@/components/inputs/AddSectionButton';
+import AddTaikoButton from '@/components/inputs/AddTaikoButton';
 import ExampleButton from '@/components/inputs/ExampleButton';
 import TempoInput from '@/components/inputs/TempoInput';
 import selectText from '@/components/inputs/selectText';
@@ -70,6 +71,11 @@ const Home: NextPage = () => {
               boxRef={kudenBox}
             />
             <AddSectionButton
+              kuden={kuden}
+              setKuden={(kuden) => updateCurrentSong({ kuden })}
+              inputRef={kudenInput}
+            />
+            <AddTaikoButton
               kuden={kuden}
               setKuden={(kuden) => updateCurrentSong({ kuden })}
               inputRef={kudenInput}
