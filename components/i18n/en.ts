@@ -146,31 +146,55 @@ const en = {
   normalNotesHint: 'For most songs: up to 2 hits per click, like “do ko”.',
   fastNotesHint: 'For parts with 3 or 4 hits per click, like “d k d k”. Play them slowly, or the rhythm may come out wrong.',
   switchNoteSpeed: 'Rhythm not right? Switch between Normal and Fast notes above the drum. No need to play again.',
-  start: 'Start',
+  record: 'Record',
   stop: 'Stop',
   beforeTake: 'Four clicks, then play.',
   getReady: 'Get ready',
   recording: (n: number) => `Recording, ${hits(n)}`,
   emptyTake: 'No hits after the four clicks. Try again.',
-  takeReady: 'Take ready. The score is below the drum.',
-  take: 'Take',
+  takeReady: (from: number, to: number) =>
+    from === to ? `Recorded in measure ${from}.` : `Recorded in measures ${from} to ${to}.`,
+  lastTake: 'Last recording',
   droppedHits: (n: number) =>
     `${hits(n)} left out for being too close to another one. Kuden cannot show both hands at once.`,
   tryFasterNotes: 'If they were fast notes, choose Fast notes above the drum.',
   doubtfulHits: (n: number, total: number) =>
     `${hits(n)} of ${total} fell almost halfway between two places, so check the rhythm. A slower tempo helps.`,
-  playAgain: 'Play again',
-  undoTake: 'Undo take',
-  redoTake: 'Redo take',
+  redo: 'Redo',
   playAdvice:
     'Tap the drum to try it before you start. Bluetooth headphones delay the clicks, so play with the speaker or a cable.',
   backToEditor: 'Back to the editor',
   drum: 'Taiko: Kon on the left and Don on the right of the skin, Ran on the left and Can on the right of the rim',
   key: (name: string) => `key ${name}`,
-  useInEditor: 'Use in the editor',
-  editorNotEmpty: 'The editor is not empty',
-  addTakeQuestion: 'Add this take to the end of the open song, or make it a new song?',
-  addToEnd: 'Add to the end',
+
+  add: 'Add',
+  listen: 'Listen',
+  pause: 'Pause',
+  playing: (measure: number) => `Playing, measure ${measure}`,
+  paused: (measure: number) => `Paused at measure ${measure}`,
+  whichTaiko: 'Which taiko',
+  passage: 'Which part',
+  wholeSong: 'Whole song',
+  songStart: 'Start of the song',
+  chooseMeasures: 'Choose measures',
+  newSection: 'New section',
+  fromMeasure: 'From measure',
+  toMeasure: 'To measure',
+  afterMeasure: (n: number) => `After ${n}`,
+  untilIStop: 'Until I stop',
+  measureHint: 'A measure is 4 clicks. Its number is at the start of each line of the score.',
+  // What the two buttons will do. name is a taiko.
+  planStart: (name: string) => `Record starts the song with the ${name}.`,
+  planEnd: (name: string) => `Listen plays all of it. Record adds the ${name} after the end.`,
+  planRange: (name: string, from: number, to: number) =>
+    from === to
+      ? `Record changes only the ${name}, in measure ${from}. The others play along.`
+      : `Record changes only the ${name}, in measures ${from} to ${to}. The others play along.`,
+  planOpen: (name: string, from: number) => `Record writes only the ${name}, from measure ${from} until you stop.`,
+  continueFrom: (n: number) => `Continue from measure ${n}`,
+  takeDoesNotFit:
+    'Not recorded: a very fast note crosses into these measures. Choose one more measure before or after. Your song did not change.',
+  useTempo: (n: number) => `Use ${n} bpm in the song`,
 }
 
 // The other languages must have every one of these texts, or the build fails.

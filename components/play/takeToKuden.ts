@@ -18,10 +18,17 @@ export type StepsPerBeat = 2 | 4
 export interface TakeOptions {
   bpm: number
   stepsPerBeat: StepsPerBeat
+  // The measures that the take fills, also where nothing was played. Without it,
+  // the take ends with the measure of its last hit.
+  measures?: number
+  // Keeps the empty measures before the first hit.
+  keepStart?: boolean
 }
 
 export interface TakeResult {
   kuden: string
+  // How many measures the kuden has.
+  measures: number
   // Hits in the kuden.
   written: number
   // Hits too close to another one to get a place of their own, such as both
@@ -139,13 +146,14 @@ export const restsBetween = (from: number, to: number): string[] => {
 
 // A drum does not hold its sound, so a hit lasts until the next one but never
 // longer than a beat or past the bar line. The remaining silence is a rest.
-const writeKuden = (hits: PlacedHit[], stepsPerBeat: StepsPerBeat): string => {
+const writeKuden = (hits: PlacedHit[], { stepsPerBeat, measures: fixed, keepStart }: TakeOptions) => {
   const beats = hits.map(({ step }) => step / stepsPerBeat)
   const measureOf = (beat: number) => Math.floor(beat / BEATS_PER_MEASURE)
-  const firstMeasure = measureOf(beats[0])
+  const firstMeasure = fixed || keepStart ? 0 : measureOf(beats[0])
+  const lastMeasure = fixed ? fixed - 1 : measureOf(beats[beats.length - 1])
   const measures: string[] = []
 
-  for (let measure = firstMeasure; measure <= measureOf(beats[beats.length - 1]); measure++) {
+  for (let measure = firstMeasure; measure <= lastMeasure; measure++) {
     const end = (measure + 1) * BEATS_PER_MEASURE
     let cursor = measure * BEATS_PER_MEASURE
     const words: string[] = []
@@ -172,10 +180,11 @@ const writeKuden = (hits: PlacedHit[], stepsPerBeat: StepsPerBeat): string => {
   for (let i = 0; i < measures.length; i += MEASURES_PER_LINE) {
     lines.push(measures.slice(i, i + MEASURES_PER_LINE).join('  '))
   }
-  return lines.join('\n')
+  return { kuden: lines.join('\n'), measures: measures.length }
 }
 
-export default function takeToKuden(hits: Hit[], { bpm, stepsPerBeat }: TakeOptions): TakeResult {
+export default function takeToKuden(hits: Hit[], options: TakeOptions): TakeResult {
+  const { bpm, stepsPerBeat, measures } = options
   const stepLength = 60000 / bpm / stepsPerBeat
   const played = hits
     .map(({ stroke, time }) => ({ stroke, position: time / stepLength }))
@@ -193,15 +202,16 @@ export default function takeToKuden(hits: Hit[], { bpm, stepsPerBeat }: TakeOpti
   const placed: PlacedHit[] = []
   let doubtful = 0
   steps.forEach((step, i) => {
-    if (step === null) return
+    // The end of the take came first.
+    if (step === null || (measures && step >= measures * BEATS_PER_MEASURE * stepsPerBeat)) return
     placed.push({ stroke: played[i].stroke, step })
     if (Math.abs(positions[i] - step) > DOUBTFUL_DISTANCE) doubtful += 1
   })
 
   return {
-    kuden: placed.length ? writeKuden(placed, stepsPerBeat) : '',
+    ...(placed.length ? writeKuden(placed, options) : { kuden: '', measures: 0 }),
     written: placed.length,
-    dropped: played.length - placed.length,
+    dropped: steps.filter((step) => step === null).length,
     doubtful,
   }
 }

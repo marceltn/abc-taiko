@@ -1,5 +1,4 @@
 import kudenToAbc from '../hooks/kudenToAbc'
-import addToKuden from './addToKuden'
 import takeToKuden, { type Hit, type StepsPerBeat, type Stroke } from './takeToKuden'
 import { strokeAt } from './strokes'
 
@@ -41,6 +40,14 @@ describe('takeToKuden', () => {
 
   it('leaves out empty measures before the first hit but keeps its place', () => {
     expect(kudenOf([at(9), at(10)])).toBe('m don don m')
+  })
+
+  it('fills the measures it was asked for and leaves out what comes after', () => {
+    const take = (options: object, ...beats: number[]) =>
+      takeToKuden(beats.map((beat) => ({ stroke: 'don', time: beat * 1000 })), { bpm: 60, stepsPerBeat: 2, ...options })
+    expect(take({ measures: 3 }, 4, 12)).toMatchObject({ kuden: 'm m m m  don m m m  m m m m', measures: 3, written: 1, dropped: 0 })
+    expect(take({ keepStart: true }, 4)).toMatchObject({ kuden: 'm m m m  don m m m', measures: 2 })
+    expect(take({ measures: 1 }, 4)).toMatchObject({ kuden: '', written: 0 })
   })
 
   it('keeps empty measures in the middle', () => {
@@ -85,6 +92,7 @@ describe('takeToKuden', () => {
   it('leaves out one of two hits played together and says so', () => {
     expect(play([at(0), at(0, 'kon', 8), at(1), at(2), at(3)])).toEqual({
       kuden: 'don don don don',
+      measures: 1,
       written: 4,
       dropped: 1,
       doubtful: 0,
@@ -113,18 +121,6 @@ describe('takeToKuden', () => {
   })
 })
 
-describe('addToKuden', () => {
-  it('starts the take on a new measure', () => {
-    expect(addToKuden('don don don don\n', 'kon')).toBe('don don don don\nkon')
-    expect(addToKuden('don do', 'kon')).toBe('don do su m m\nkon')
-    expect(addToKuden(' ', 'kon')).toBe('kon')
-  })
-
-  it('counts only the beats of the last section', () => {
-    expect(addToKuden('don\n[Main]\ndon don', 'kon')).toBe('don\n[Main]\ndon don m m\nkon')
-    expect(addToKuden('don\n[Main]', 'kon')).toBe('don\n[Main]\nkon')
-  })
-})
 
 describe('strokeAt', () => {
   it.each([

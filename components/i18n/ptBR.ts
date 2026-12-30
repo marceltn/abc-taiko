@@ -144,14 +144,14 @@ const ptBR: Messages = {
   normalNotesHint: 'Para a maioria das músicas: até 2 batidas por clique, como “do ko”.',
   fastNotesHint: 'Para trechos com 3 ou 4 batidas por clique, como “d k d k”. Toque devagar, ou o ritmo pode sair errado.',
   switchNoteSpeed: 'O ritmo não saiu certo? Troque entre Normal e Notas rápidas acima do tambor. Não precisa tocar de novo.',
-  start: 'Iniciar',
+  record: 'Gravar',
   stop: 'Parar',
   beforeTake: 'Quatro cliques, depois toque.',
   getReady: 'Prepare-se',
   recording: (n) => `Gravando, ${hits(n)}`,
   emptyTake: 'Nenhuma batida depois dos quatro cliques. Tente de novo.',
-  takeReady: 'Gravação pronta. A partitura está abaixo do tambor.',
-  take: 'Gravação',
+  takeReady: (from, to) => (from === to ? `Gravado no compasso ${from}.` : `Gravado do compasso ${from} ao ${to}.`),
+  lastTake: 'Última gravação',
   droppedHits: (n) =>
     n === 1
       ? '1 batida ficou de fora por estar perto demais de outra. O kuden não mostra as duas mãos ao mesmo tempo.'
@@ -159,18 +159,40 @@ const ptBR: Messages = {
   tryFasterNotes: 'Se eram notas rápidas, escolha Notas rápidas acima do tambor.',
   doubtfulHits: (n, total) =>
     `${n} de ${total} batidas ${n === 1 ? 'caiu' : 'caíram'} quase no meio entre duas posições, então confira o ritmo. Um andamento mais lento ajuda.`,
-  playAgain: 'Tocar de novo',
-  undoTake: 'Desfazer gravação',
-  redoTake: 'Refazer gravação',
+  redo: 'Refazer',
   playAdvice:
     'Toque no tambor para experimentar antes de começar. Fones Bluetooth atrasam os cliques, então use o alto-falante ou um cabo.',
   backToEditor: 'Voltar ao editor',
   drum: 'Taiko: Kon à esquerda e Don à direita da pele, Ran à esquerda e Can à direita do aro',
   key: (name) => `tecla ${name}`,
-  useInEditor: 'Usar no editor',
-  editorNotEmpty: 'O editor não está vazio',
-  addTakeQuestion: 'Adicionar esta gravação ao fim da música aberta ou criar uma música nova?',
-  addToEnd: 'Adicionar ao fim',
+
+  add: 'Adicionar',
+  listen: 'Ouvir',
+  pause: 'Pausar',
+  playing: (measure) => `Tocando, compasso ${measure}`,
+  paused: (measure) => `Pausado no compasso ${measure}`,
+  whichTaiko: 'Qual taiko',
+  passage: 'Qual trecho',
+  wholeSong: 'Música inteira',
+  songStart: 'Começo da música',
+  chooseMeasures: 'Escolher compassos',
+  newSection: 'Nova seção',
+  fromMeasure: 'Do compasso',
+  toMeasure: 'Até o compasso',
+  afterMeasure: (n) => `Depois do ${n}`,
+  untilIStop: 'Até eu parar',
+  measureHint: 'Um compasso são 4 cliques. O número dele fica no começo de cada linha da partitura.',
+  planStart: (name) => `Gravar começa a música com o ${name}.`,
+  planEnd: (name) => `Ouvir toca tudo. Gravar acrescenta o ${name} depois do fim.`,
+  planRange: (name, from, to) =>
+    from === to
+      ? `Gravar muda só o ${name}, no compasso ${from}. Os outros tocam junto.`
+      : `Gravar muda só o ${name}, do compasso ${from} ao ${to}. Os outros tocam junto.`,
+  planOpen: (name, from) => `Gravar escreve só o ${name}, do compasso ${from} até você parar.`,
+  continueFrom: (n) => `Continuar do compasso ${n}`,
+  takeDoesNotFit:
+    'Não gravou: uma nota muito rápida atravessa para estes compassos. Escolha um compasso a mais antes ou depois. Sua música não mudou.',
+  useTempo: (n) => `Usar ${n} bpm na música`,
 }
 
 export default ptBR
