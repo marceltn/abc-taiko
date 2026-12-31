@@ -30,7 +30,10 @@ const ptBR: Messages = {
   quarterRest: 'pausa de semínima na partitura',
   eighthRest: 'pausa de colcheia na partitura',
   sixteenthRest: 'pausa de semicolcheia na partitura',
-  taikoNotation: 'Notação de taiko (em inglês)',
+  kudenSource: {
+    text: 'O que é kuden (kuchi shoga)? Artigo na revista da Unicamp, página 8',
+    url: 'https://econtents.sbu.unicamp.br/inpec/index.php/muspop/article/view/19822',
+  },
 
   sections: 'Seções',
   sectionsHowTo: 'Para dar nome a uma parte da música, comece uma linha com o nome entre colchetes ou use Adicionar seção:',
