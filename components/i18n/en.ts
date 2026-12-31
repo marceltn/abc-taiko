@@ -32,7 +32,11 @@ const en = {
   quarterRest: 'music notation quarter note pause',
   eighthRest: 'music notation eighth note pause',
   sixteenthRest: 'music notation sixteenth note pause',
-  taikoNotation: 'Taiko notation',
+  // A page that explains the sung syllables, which most sources call kuchi shoga.
+  kudenSource: {
+    text: 'What is kuden (kuchi shoga)? UC Berkeley guide, page 13 (PDF)',
+    url: 'https://calperformances.org/learn/k-12/pdf/2018-19/2019-KODO-engagement-guide-v3.pdf#page=13',
+  },
 
   sections: 'Sections',
   sectionsHowTo: 'To name a part of the song, start a line with the name in brackets, or use Add section:',

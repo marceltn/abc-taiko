@@ -6,7 +6,7 @@ export default function Copyright() {
   return (
     <Typography variant="body2" align="center" sx={{ color: 'text.secondary' }}>
       {'Copyright © '}
-      <MuiLink color="inherit" href="https://marcel.nakamine.com.br/">
+      <MuiLink color="inherit" href="https://github.com/marceltn/abc-taiko">
         marcelnakamine
       </MuiLink>{' '}
       {new Date().getFullYear()}.

@@ -10,7 +10,7 @@ test('shows the page with its styles', async ({ taiko, page }) => {
   await expect(page.getByText('abc taiko', { exact: true })).toBeVisible()
   await expect(taiko.title).toBeVisible()
   await expect(taiko.kuden).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Taiko notation' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^What is kuden/ })).toBeVisible()
 
   // The theme colour: without it, the MUI styles did not load.
   await expect(page.getByRole('banner')).toHaveCSS('background-color', 'rgb(85, 108, 214)')
@@ -28,7 +28,7 @@ test('stacks the title, the kuden and the score without overlap', async ({ taiko
     taiko.title,
     taiko.kuden,
     taiko.score,
-    page.getByRole('link', { name: 'Taiko notation' }),
+    page.getByRole('link', { name: /^What is kuden/ }),
   ]
   for (let i = 1; i < blocks.length; i++) {
     const above = await box(blocks[i - 1])

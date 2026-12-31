@@ -29,7 +29,10 @@ const ja: Messages = {
   quarterRest: '楽譜の4分休符',
   eighthRest: '楽譜の8分休符',
   sixteenthRest: '楽譜の16分休符',
-  taikoNotation: '太鼓の記譜法（英語）',
+  kudenSource: {
+    text: '口唱歌とは？ UCバークレーのガイド 13ページ（英語・PDF）',
+    url: 'https://calperformances.org/learn/k-12/pdf/2018-19/2019-KODO-engagement-guide-v3.pdf#page=13',
+  },
 
   sections: 'セクション',
   sectionsHowTo: '曲の一部に名前を付けるには、行の最初に名前を [ ] で囲んで書くか、「セクションを追加」を使います：',

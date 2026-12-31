@@ -10,7 +10,7 @@ import AbcRender from '@/components/AbcRender';
 import useKudenTranslate from '@/components/hooks/useKudenTranslate';
 import useLibrary from '@/components/hooks/useLibrary';
 import { Help } from '@/components/Help';
-import TaikoNotationLink from '@/components/TaikoNotationLink';
+import KudenSourceLink from '@/components/KudenSourceLink';
 import MusicTitleInput from '@/components/inputs/MusicTitleInput';
 import AddSectionButton from '@/components/inputs/AddSectionButton';
 import AddTaikoButton from '@/components/inputs/AddTaikoButton';
@@ -96,7 +96,7 @@ const Home: NextPage = () => {
             <Help />
           </Grid>
         </Grid>
-        <TaikoNotationLink />
+        <KudenSourceLink />
         <Copyright />
       </Box>
     </Container>
